@@ -46,62 +46,76 @@
   h1,h2,h3{margin:0;}
   .wrap{max-width:760px;margin:0 auto;padding:12px 14px 0;}
 
-  /* ---------- Plan / progress ---------- */
-  .plan-card{
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:12px 14px;margin-bottom:12px;
+  /* ---------- Plan / progress (compact overlay chip) ---------- */
+  .goal-chip{
+    background:rgba(10,10,12,.78);color:#fff;border:1px solid rgba(255,255,255,.25);
+    border-radius:14px;padding:7px 9px;max-width:262px;flex:1 1 auto;min-width:0;
   }
-  .plan-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-  .plan-top select{
-    flex:1;min-width:140px;font:inherit;font-weight:600;color:var(--ink);
-    background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:0 10px;
+  .gc-row{display:flex;align-items:center;gap:7px;}
+  .gc-row + .gc-row{margin-top:6px;}
+  .goal-chip select{
+    flex:1;min-width:0;max-width:138px;font:inherit;font-size:13px;font-weight:700;color:#fff;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    border-radius:8px;padding:0 6px;min-height:30px;text-overflow:ellipsis;
   }
   .goal-btn{
-    background:var(--accent);color:var(--accent-ink);font-weight:700;
-    border-radius:10px;padding:0 14px;font-size:14px;
+    background:var(--accent);color:var(--accent-ink);font-weight:800;
+    border-radius:8px;padding:0 10px;font-size:12.5px;min-height:30px;flex:none;
   }
-  .plan-count{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:10px;}
-  .plan-count small{font-size:14px;font-weight:600;color:var(--muted);}
-  .bar{height:14px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden;margin-top:8px;display:flex;}
+  .gc-count{font-size:13px;font-weight:800;white-space:nowrap;}
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;display:flex;flex:1;min-width:34px;}
   .bar .fill-a{background:var(--accent);height:100%;transition:width .35s ease;}
   .bar .fill-b{background:#4da3ff;height:100%;transition:width .35s ease;}
-  .plan-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted);}
-  .plan-meta b{color:var(--ink);}
-  .plan-done{margin-top:8px;font-size:14px;font-weight:700;color:var(--ok);display:none;}
+  .gc-sub{font-size:11px;color:#d7d7dc;white-space:nowrap;}
+  .gc-sub b{color:#fff;}
+  .plan-done{margin-top:5px;font-size:12px;font-weight:700;color:#7ee2a8;display:none;}
   .plan-done.show{display:block;}
 
-  /* ---------- Viewfinder ---------- */
+  /* ---------- Viewfinder (full-bleed, camera first) ---------- */
   .stage{
-    position:relative;background:#000;border-radius:18px;overflow:hidden;
-    aspect-ratio:16/9;width:100%;
+    position:relative;background:#000;overflow:hidden;
+    width:calc(100% + 28px);margin:-12px -14px 0;
+    aspect-ratio:16/9;min-height:320px;max-height:calc(100dvh - 196px);
   }
-  .stage.portrait{aspect-ratio:9/12;}
-  .stage video{
-    width:100%;height:100%;object-fit:cover;display:block;background:#000;
+  /* Media wraps fill the stage; the video inside is sized by JS (fitMedia)
+     to COVER the wrap using the stream's real width/height, so a portrait
+     stream fills a portrait stage upright — no contain strip, no rotation. */
+  .vf-media{position:absolute;inset:0;overflow:hidden;background:#000;z-index:1;pointer-events:none;}
+  .vf-media video{
+    position:absolute;left:50%;top:50%;translate:-50% -50%;
+    max-width:none;max-height:none;display:block;background:#000;
   }
-  .stage.discreet video{transform:rotate(90deg) scale(1.78);transform-origin:center;}
-  .stage.mirror video{scale:-1 1;}
-  .stage.discreet.mirror video{transform:rotate(90deg) scale(1.78);scale:-1 1;}
+  .stage.mirror #preview{scale:-1 1;}
+  .stage.discreet #preview{transform:rotate(90deg);}
   .vf-top{
-    position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
-    padding:10px;gap:8px;pointer-events:none;
+    position:absolute;top:0;left:0;right:0;z-index:7;display:flex;flex-direction:column;
+    padding:10px;gap:6px;pointer-events:none;
   }
   .vf-top > *{pointer-events:auto;}
+  .vf-row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;width:100%;}
+  .vf-row.controls{align-items:center;}
   .res-badge{
     background:rgba(10,10,12,.78);color:#fff;border:1px solid rgba(255,255,255,.25);
-    border-radius:10px;padding:6px 10px;text-align:left;min-height:44px;
+    border-radius:10px;padding:5px 9px;text-align:left;min-height:40px;flex:none;max-width:44%;
   }
-  .res-badge .r1{font-weight:800;font-size:14px;color:var(--accent);line-height:1.1;}
-  .res-badge .r2{font-size:11px;color:#d7d7dc;line-height:1.2;}
-  .vf-btns{display:flex;gap:8px;}
+  .res-badge .r1{font-weight:800;font-size:13px;color:var(--accent);line-height:1.15;}
+  .res-badge .r2{font-size:10.5px;color:#d7d7dc;line-height:1.25;}
+  .vf-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;min-width:0;}
   .vf-btn{
-    width:44px;height:44px;border-radius:50%;background:rgba(10,10,12,.78);color:#fff;
-    border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;
+    width:40px;height:40px;min-height:40px;border-radius:50%;background:rgba(10,10,12,.78);color:#fff;
+    border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;flex:none;
   }
-  .vf-btn svg{width:22px;height:22px;}
+  .vf-btn svg{width:20px;height:20px;}
   .vf-btn.on{background:var(--accent);color:#111;border-color:var(--accent);}
+  .dual-vf-btn{
+    display:flex;align-items:center;gap:7px;height:40px;min-height:40px;padding:0 15px;flex:none;
+    border-radius:99px;background:rgba(10,10,12,.82);color:#fff;
+    border:1px solid rgba(255,255,255,.4);font-weight:800;font-size:14px;letter-spacing:.05em;
+  }
+  .dual-vf-btn svg{width:19px;height:19px;}
+  .dual-vf-btn.on{background:var(--accent);color:#111;border-color:var(--accent);}
   .rec-chip{
-    position:absolute;top:64px;left:50%;transform:translateX(-50%);
+    position:absolute;top:128px;left:50%;transform:translateX(-50%);z-index:8;
     background:rgba(10,10,12,.8);color:#fff;border-radius:99px;padding:7px 14px;
     font-weight:700;font-size:14px;display:none;align-items:center;gap:8px;white-space:nowrap;
   }
@@ -115,9 +129,10 @@
   }
   .countdown.show{display:flex;}
   .cam-msg{
-    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
-    color:#8b8b93;padding:24px;font-size:14px;background:#101013;pointer-events:none;
+    position:absolute;inset:0;z-index:4;display:flex;align-items:flex-start;justify-content:center;text-align:center;
+    color:#8b8b93;padding:150px 24px 24px;font-size:14px;background:#101013;pointer-events:none;
   }
+  .countdown{z-index:9;}
   .cam-off-bar{
     display:flex;align-items:center;gap:12px;flex-wrap:wrap;
     background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
@@ -145,25 +160,35 @@
       linear-gradient(to bottom, transparent calc(33.333% - .5px), rgba(255,255,255,.55) 33.333%, transparent calc(33.333% + .5px)),
       linear-gradient(to bottom, transparent calc(66.666% - .5px), rgba(255,255,255,.55) 66.666%, transparent calc(66.666% + .5px));
   }
-  .stage.asp-916{aspect-ratio:9/16;width:min(100%,360px);margin:0 auto;}
-  .stage.asp-11{aspect-ratio:1/1;width:min(100%,540px);margin:0 auto;}
-  .stage video#dualMainVideo{
-    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000;
+  .stage.asp-916{aspect-ratio:9/16;}
+  .stage.asp-11{aspect-ratio:1/1;}
+  #dualWrap{display:none;z-index:1;}
+  .stage.dual-reacting #dualWrap{display:block;}
+  .stage.dual-reacting #previewWrap{
+    inset:auto;top:150px;left:12px;width:112px;height:112px;border-radius:50%;
+    border:3px solid #fff;z-index:6;
   }
-  .stage.dual-reacting video#dualMainVideo{display:block;}
-  .stage.dual-reacting video#preview{
-    position:absolute;top:12px;left:12px;width:112px;height:112px;border-radius:50%;
-    border:3px solid #fff;z-index:6;object-fit:cover;background:#000;
-  }
-  .stage.mirror video#dualMainVideo{scale:1 1;}
-  .stage.discreet video#dualMainVideo{transform:none;}
   .dual-pill{
-    position:absolute;top:64px;left:10px;z-index:8;display:none;align-items:center;gap:8px;
+    position:absolute;top:172px;left:10px;z-index:8;display:none;align-items:center;gap:8px;
     background:rgba(10,10,12,.82);color:#fff;border:1px solid rgba(255,255,255,.35);
     border-radius:99px;padding:0 14px;font-weight:800;min-height:40px;
   }
   .dual-pill.show{display:flex;}
-  .vf-bottom{flex-direction:column;align-items:center;gap:8px;}
+  .vf-bottom{flex-direction:column;align-items:center;gap:8px;z-index:7;}
+  .record-row.in-stage{margin:0;gap:26px;pointer-events:auto;}
+  .vf-bottom .chips{margin-top:0;justify-content:center;pointer-events:auto;max-width:100%;}
+  .vf-bottom .chip{
+    background:rgba(10,10,12,.72);border-color:rgba(255,255,255,.25);color:#fff;
+    font-size:12.5px;padding:0 11px;min-height:34px;
+  }
+  .vf-bottom .chip b{color:#d7d7dc;}
+  .vf-bottom .chip.on{background:rgba(255,219,0,.88);color:#111;border-color:var(--accent);}
+  .vf-bottom .chip.on b{color:#111;}
+  .record-row.in-stage .side-btn{
+    background:rgba(10,10,12,.78);color:#fff;border-color:rgba(255,255,255,.25);
+    width:48px;height:48px;
+  }
+  .record-row.in-stage .record-btn{width:78px;height:78px;box-shadow:0 4px 22px rgba(0,0,0,.45);}
   .zoom-pill{
     pointer-events:auto;display:flex;background:rgba(10,10,12,.8);
     border:1px solid rgba(255,255,255,.25);border-radius:99px;overflow:hidden;
@@ -331,55 +356,69 @@
   <!-- ================= CAMERA ================= -->
   <section class="page on" id="page-camera">
 
-    <div class="plan-card" aria-label="Shot plan progress">
-      <div class="plan-top">
-        <select id="projectSelect" aria-label="Active project"></select>
-        <button class="goal-btn" id="goalBtn" type="button">Set goal</button>
-      </div>
-      <div class="plan-count"><span id="planDone">0</span><small> of </small><span id="planGoal">15</span><small> shots</small></div>
-      <div class="bar" role="progressbar" aria-label="Shots recorded versus goal" id="planBar">
-        <div class="fill-a" id="fillA" style="width:0%"></div>
-        <div class="fill-b" id="fillB" style="width:0%"></div>
-      </div>
-      <div class="plan-meta">
-        <span><b id="metaA">0</b> A-roll · <b id="metaB">0</b> B-roll</span>
-        <span id="metaLeft"><b>15</b> to go</span>
-      </div>
-      <div class="plan-done" id="planDoneMsg">Plan complete — nice work. Extra shots still save to this project.</div>
-    </div>
-
     <div class="stage" id="stage">
-      <video id="dualMainVideo" playsinline></video>
-      <video id="preview" autoplay playsinline muted></video>
+      <div class="vf-media" id="dualWrap"><video id="dualMainVideo" playsinline></video></div>
+      <div class="vf-media" id="previewWrap"><video id="preview" autoplay playsinline muted></video></div>
       <div class="grid-overlay" id="gridOverlay"></div>
       <div class="cam-msg" id="camMsg"><div id="camMsgText">Camera off</div></div>
       <div class="vf-top">
-        <button class="res-badge" id="resBadge" type="button" aria-label="Change resolution and frame rate">
-          <div class="r1" id="resBadgeMain">1080p · 30 FPS</div>
-          <div class="r2" id="resBadgeSub">Tap to change</div>
-        </button>
-        <div class="vf-btns">
-          <button class="vf-btn" id="gridBtn" type="button" aria-label="Toggle rule-of-thirds grid" title="Grid">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+        <div class="vf-row">
+          <div class="goal-chip" aria-label="Shot plan progress">
+            <div class="gc-row">
+              <select id="projectSelect" aria-label="Active project"></select>
+              <button class="goal-btn" id="goalBtn" type="button">Goal: 15 shots</button>
+            </div>
+            <div class="gc-row">
+              <span class="gc-count"><span id="planDone">0</span>/<span id="planGoal">15</span></span>
+              <div class="bar" role="progressbar" aria-label="Shots recorded versus goal" id="planBar">
+                <div class="fill-a" id="fillA" style="width:0%"></div>
+                <div class="fill-b" id="fillB" style="width:0%"></div>
+              </div>
+              <span class="gc-sub"><b id="metaA">0</b> A · <b id="metaB">0</b> B · <span id="metaLeft"><b>15</b> to go</span></span>
+            </div>
+            <div class="plan-done" id="planDoneMsg">Plan complete — nice work. Extra shots still save here.</div>
+          </div>
+          <button class="res-badge" id="resBadge" type="button" aria-label="Change resolution and frame rate">
+            <div class="r1" id="resBadgeMain">1080p · 30 FPS</div>
+            <div class="r2" id="resBadgeSub">Tap to change</div>
           </button>
-          <button class="vf-btn" id="flashBtn" type="button" aria-label="Flash / torch" title="Flash">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        </div>
+        <div class="vf-row controls">
+          <button class="dual-vf-btn" id="dualVfBtn" type="button" aria-label="Dual camera mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="13" height="12" rx="2"/><rect x="9" y="3" width="13" height="12" rx="2"/></svg>
+            DUAL
           </button>
-          <button class="vf-btn" id="settingsBtn" type="button" aria-label="Camera settings" title="Camera settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
-          <button class="vf-btn" id="discreetBtn" type="button" aria-label="Discreet mode: hold portrait, record landscape" title="Discreet mode">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-          </button>
-          <button class="vf-btn" id="flipBtn" type="button" aria-label="Flip camera" title="Flip camera">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          </button>
+          <div class="vf-btns">
+            <button class="vf-btn" id="gridBtn" type="button" aria-label="Toggle rule-of-thirds grid" title="Grid">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+            </button>
+            <button class="vf-btn" id="flashBtn" type="button" aria-label="Flash / torch" title="Flash">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+            </button>
+            <button class="vf-btn" id="settingsBtn" type="button" aria-label="Camera settings" title="Camera settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button class="vf-btn" id="discreetBtn" type="button" aria-label="Discreet mode: hold portrait, record landscape" title="Discreet mode">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+            </button>
+            <button class="vf-btn" id="flipBtn" type="button" aria-label="Flip camera" title="Flip camera">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+          </div>
         </div>
       </div>
       <div class="rec-chip" id="recChip"><span class="rec-dot"></span><span id="recChipText">REC 00:00 · SHOT 1/15</span></div>
       <button class="dual-pill" id="dualPill" type="button" aria-label="Exit dual camera mode">Dual <span aria-hidden="true">✕</span></button>
       <div class="countdown" id="countdown"></div>
       <div class="vf-bottom">
+        <div class="chips">
+          <button class="chip" id="timerChip" type="button">Timer · <b>Off</b></button>
+          <button class="chip" id="lenChip" type="button">Shot length · <b>Free</b></button>
+          <button class="chip" id="filterChip" type="button">Filter · <b>None</b></button>
+          <button class="chip" id="aspectChip" type="button">Aspect · <b>16:9</b></button>
+          <button class="chip" id="dualChip" type="button">Dual · <b>Off</b></button>
+          <button class="chip" id="flashChip" type="button">Flash · <b>Off</b></button>
+        </div>
         <div class="zoom-pill" role="group" aria-label="Zoom">
           <button type="button" data-zoom="0.5">0.5×</button>
           <button type="button" data-zoom="1" class="on">1×</button>
@@ -388,6 +427,17 @@
         <div class="roll-toggle" role="group" aria-label="Roll">
           <button type="button" id="rollA" class="on-a">A ROLL</button>
           <button type="button" id="rollB">B ROLL</button>
+        </div>
+        <div class="record-row in-stage">
+          <button class="side-btn" id="lastClipBtn" type="button" aria-label="Open last clip" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>
+          </button>
+          <button class="record-btn" id="recordBtn" type="button" aria-label="Record" disabled>
+            <span class="core"></span>
+          </button>
+          <button class="side-btn" id="libBtn" type="button" aria-label="Go to library">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
         </div>
       </div>
     </div>
@@ -403,27 +453,7 @@
       <button type="button" id="startCamBtn">Turn camera on</button>
     </div>
 
-    <div class="chips">
-      <button class="chip" id="timerChip" type="button">Timer · <b>Off</b></button>
-      <button class="chip" id="lenChip" type="button">Shot length · <b>Free</b></button>
-      <button class="chip" id="filterChip" type="button">Filter · <b>None</b></button>
-      <button class="chip" id="aspectChip" type="button">Aspect · <b>16:9</b></button>
-      <button class="chip" id="dualChip" type="button">Dual · <b>Off</b></button>
-      <button class="chip" id="flashChip" type="button">Flash · <b>Off</b></button>
-    </div>
-
-    <div class="record-row">
-      <button class="side-btn" id="lastClipBtn" type="button" aria-label="Open last clip" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>
-      </button>
-      <button class="record-btn" id="recordBtn" type="button" aria-label="Record" disabled>
-        <span class="core"></span>
-      </button>
-      <button class="side-btn" id="libBtn" type="button" aria-label="Go to library">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      </button>
-    </div>
-    <p class="hint" id="recordHint">A-roll is you talking. B-roll is scenery — switch any time, even mid-recording.</p>
+    <p class="hint" id="recordHint" style="margin-top:10px;">A-roll is you talking. B-roll is scenery — switch any time, even mid-recording.</p>
   </section>
 
   <!-- ================= LIBRARY ================= -->
@@ -861,6 +891,40 @@ function renderAll(){ renderProjectSelect(); renderProgress(); renderProjects();
 
 /* ================= Camera ================= */
 var preview=$("preview");
+/* Cover-fit: size a <video> from its OWN real frame dimensions so it fills
+   its wrap edge-to-edge. iOS Safari letterboxes (object-fit: contain) live
+   streams even when CSS asks for cover, which left a narrow sideways-looking
+   strip for a portrait 2160x3840 stream. Explicit pixel sizing fixes it:
+   scale = max(wrapW/frameW, wrapH/frameH), centred, never rotated — the
+   stream's frames are already upright for the way the phone is held. */
+function fitMedia(video, wrap){
+  if(!video || !wrap) return;
+  var cw=wrap.clientWidth, ch=wrap.clientHeight;
+  if(!cw || !ch) return;
+  var vw=video.videoWidth||0, vh=video.videoHeight||0;
+  if(!vw || !vh){
+    video.style.width=cw+"px"; video.style.height=ch+"px"; return;
+  }
+  var ew=vw, eh=vh;
+  if(video===preview && S.discreet){ ew=vh; eh=vw; }
+  var sc=Math.max(cw/ew, ch/eh);
+  video.style.width=Math.ceil(ew*sc)+"px";
+  video.style.height=Math.ceil(eh*sc)+"px";
+}
+function fitPreview(){ fitMedia(preview, $("previewWrap")); }
+function fitDualMain(){ fitMedia($("dualMainVideo"), $("dualWrap")); }
+function fitAllMedia(){ fitPreview(); fitDualMain(); }
+function refitSoon(){ requestAnimationFrame(function(){ fitAllMedia(); }); }
+preview.addEventListener("loadedmetadata", fitPreview);
+$("dualMainVideo").addEventListener("loadedmetadata", fitDualMain);
+window.addEventListener("resize", fitAllMedia);
+window.addEventListener("orientationchange", function(){ setTimeout(fitAllMedia, 350); });
+function previewTransform(){
+  var t="";
+  if(S.discreet) t+="rotate(90deg) ";
+  if(S.zoom>1) t+="scale("+S.zoom+")";
+  return t;
+}
 function updateResBadge(){
   var r=RES[S.res];
   $("resBadgeMain").textContent = r.label+" · "+S.fps+" FPS";
@@ -903,6 +967,7 @@ function startCamera(){
     }
     updateResBadge();
     applyZoom(true);
+    refitSoon();
     if(S.flash) attemptTorch(true, true);
   }).catch(function(err){
     $("camMsg").style.display="flex";
@@ -1026,8 +1091,9 @@ function makePoster(blob){
     v.addEventListener("loadeddata", function(){ try{ v.currentTime=Math.min(0.4,(v.duration||1)/2); }catch(e){ finish(null); } });
     v.addEventListener("seeked", function(){
       try{
-        var c=document.createElement("canvas"); c.width=320; c.height=180;
-        c.getContext("2d").drawImage(v,0,0,320,180);
+        var vw=v.videoWidth||320, vh=v.videoHeight||180;
+        var c=document.createElement("canvas"); c.width=320; c.height=Math.max(1, Math.round(320*vh/vw));
+        c.getContext("2d").drawImage(v,0,0,c.width,c.height);
         finish(c.toDataURL("image/jpeg",0.6));
       }catch(e){ finish(null); }
     });
@@ -1089,6 +1155,11 @@ function setAspect(a){
   $("aspectChip").innerHTML="Aspect · <b>"+a+"</b>";
   $("aspectChip").classList.toggle("on", a!=="16:9");
   kvSet("aspect", a);
+  if(!S.discreet){
+    if(a==="9:16"){ S.orientation="portrait"; segSel("orientSeg","data-orient","portrait"); kvSet("orientation","portrait"); }
+    else if(a==="16:9"){ S.orientation="landscape"; segSel("orientSeg","data-orient","landscape"); kvSet("orientation","landscape"); }
+  }
+  refitSoon();
 }
 function updateFlashUI(){
   $("flashBtn").classList.toggle("on", !!S.flash);
@@ -1128,17 +1199,17 @@ function setZoomUI(z){
 }
 function digitalZoom(silent){
   if(S.zoom===0.5){
-    S.zoom=1; setZoomUI(1); preview.style.transform="";
+    S.zoom=1; setZoomUI(1); preview.style.transform=previewTransform();
     if(!silent) toast("0.5× needs the ultra-wide camera — Safari doesn't expose it to web pages here. Staying at 1×.");
     return;
   }
-  preview.style.transform = (!S.discreet && S.zoom>1) ? "scale("+S.zoom+")" : "";
+  preview.style.transform = previewTransform();
   if(!silent && S.zoom>1) toast("Digital zoom — a crop of the camera view.");
 }
 function applyZoom(silent){
   var track=S.stream && S.stream.getVideoTracks()[0];
   if(!track){
-    preview.style.transform = (!S.discreet && S.zoom>1) ? "scale("+S.zoom+")" : "";
+    preview.style.transform = previewTransform();
     return;
   }
   var caps=null;
@@ -1146,7 +1217,7 @@ function applyZoom(silent){
   if(caps && caps.zoom && typeof caps.zoom.max==="number"){
     var val=Math.min(caps.zoom.max, Math.max(caps.zoom.min||1, S.zoom));
     track.applyConstraints({ advanced:[{ zoom:val }] }).then(function(){
-      preview.style.transform="";
+      preview.style.transform = S.discreet ? "rotate(90deg)" : "";
     }).catch(function(){ digitalZoom(silent); });
   } else {
     digitalZoom(silent);
@@ -1161,10 +1232,11 @@ function setDiscreet(on, silent){
   S.discreet=on;
   $("stage").classList.toggle("discreet", on);
   $("discreetBtn").classList.toggle("on", on);
-  $("stage").classList.toggle("portrait", on);
   kvSet("discreet", on);
   if(on){ S.orientation="low-key"; segSel("orientSeg","data-orient","low-key"); kvSet("orientation","low-key"); }
   else if(S.orientation==="low-key"){ S.orientation="landscape"; segSel("orientSeg","data-orient","landscape"); kvSet("orientation","landscape"); }
+  preview.style.transform=previewTransform();
+  refitSoon();
   if(!silent) toast(on ? "Low-key: hold the phone upright — it records landscape." : "Discreet mode off.");
 }
 function setOrientation(o, silent){
@@ -1172,12 +1244,12 @@ function setOrientation(o, silent){
   segSel("orientSeg","data-orient", o);
   if(o==="landscape"){
     if(S.discreet) setDiscreet(false, true);
-    $("stage").classList.remove("portrait");
     S.orientation="landscape"; segSel("orientSeg","data-orient","landscape");
+    setAspect("16:9");
   } else if(o==="portrait"){
     if(S.discreet) setDiscreet(false, true);
-    $("stage").classList.add("portrait");
     S.orientation="portrait"; segSel("orientSeg","data-orient","portrait");
+    setAspect("9:16");
   } else if(o==="low-key"){
     setDiscreet(true, silent);
   }
@@ -1206,6 +1278,7 @@ function enableDual(){
   $("dualBarText").textContent="Dual · Take 1: film your main shot with the back camera.";
   $("dualChip").classList.add("on");
   $("dualChip").innerHTML="Dual · <b>On</b>";
+  $("dualVfBtn").classList.add("on");
   if(S.facing!=="environment"){
     S.facing="environment"; kvSet("facing","environment");
     if(S.stream) startCamera();
@@ -1215,10 +1288,12 @@ function enableDual(){
 function cleanupDual(silent){
   S.dualMode=false; S.dualPhase="idle"; S.dualMain=null;
   $("stage").classList.remove("dual-reacting");
+  refitSoon();
   $("dualPill").classList.remove("show");
   $("dualBar").classList.remove("show");
   $("dualChip").classList.remove("on");
   $("dualChip").innerHTML="Dual · <b>Off</b>";
+  $("dualVfBtn").classList.remove("on");
   var dm=$("dualMainVideo");
   try{ dm.pause(); }catch(e){}
   if(dualMainURL){ URL.revokeObjectURL(dualMainURL); dualMainURL=null; }
@@ -1250,6 +1325,7 @@ function enterReaction(){
   dualMainURL=URL.createObjectURL(S.dualMain.blob);
   dm.src=dualMainURL; dm.loop=true; dm.playsInline=true;
   startCamera();
+  refitSoon();
 }
 function compositeDual(main, react){
   return new Promise(function(resolve, reject){
@@ -1292,9 +1368,10 @@ function compositeDual(main, react){
     }
     function draw(){
       if(stopped) return;
+      W=canvas.width; H=canvas.height;
       ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
       if(mv.readyState>=2) drawCover(mv,0,0,W,H);
-      var r=104, cx=24+r, cy=24+r;
+      var r=Math.round(Math.min(W,H)*0.145), cx=24+r, cy=24+r;
       ctx.save();
       ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
       ctx.fillStyle="#111"; ctx.fillRect(cx-r,cy-r,r*2,r*2);
@@ -1322,6 +1399,8 @@ function compositeDual(main, react){
     function onReady(){
       ready++;
       if(ready===2){
+        if((mv.videoHeight||0)>(mv.videoWidth||0)){ canvas.width=720; canvas.height=1280; }
+        else { canvas.width=1280; canvas.height=720; }
         rec.start(250); draw();
         var p1=mv.play(); if(p1&&p1.catch) p1.catch(function(){ finish(); });
         var p2=rv.play(); if(p2&&p2.catch) p2.catch(function(){});
@@ -1408,15 +1487,16 @@ function exportProject(){
   var parts=[];
   rec.addEventListener("dataavailable", function(ev){ if(ev.data.size) parts.push(ev.data); });
 
-  var idx=0;
+  var idx=0, recStarted=false;
   function fail(msg){
     status.classList.remove("show"); $("exportBtn").disabled=false; toast(msg);
     if(actx) actx.close();
   }
   function playNext(){
     if(idx>=clips.length){
+      if(!recStarted){ fail("None of the clips could be played for export."); return; }
       setTimeout(function(){
-        rec.stop();
+        try{ rec.stop(); }catch(e){}
       }, 350);
       return;
     }
@@ -1435,8 +1515,13 @@ function exportProject(){
     var raf=null;
     function draw(){
       if(!v.paused && !v.ended){
-        ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
-        ctx.drawImage(v,0,0,W,H);
+        var cw=canvas.width, ch=canvas.height;
+        ctx.fillStyle="#000"; ctx.fillRect(0,0,cw,ch);
+        var vw=v.videoWidth||cw, vh=v.videoHeight||ch;
+        var sa=vw/vh, ta=cw/ch, sw,sh,sx,sy;
+        if(sa>ta){ sh=vh; sw=vh*ta; sx=(vw-sw)/2; sy=0; }
+        else { sw=vw; sh=vw/ta; sx=0; sy=(vh-sh)/2; }
+        try{ ctx.drawImage(v,sx,sy,sw,sh,0,0,cw,ch); }catch(e){}
         raf=requestAnimationFrame(draw);
       }
     }
@@ -1444,9 +1529,13 @@ function exportProject(){
     var startAt=0;
     v.addEventListener("loadedmetadata", function(){
       startAt=0;
+      if(idx===0 && (v.videoHeight||0)>(v.videoWidth||0)){ canvas.width=720; canvas.height=1280; }
       try{ v.currentTime=0; }catch(e){}
     });
-    v.addEventListener("playing", function(){ draw(); });
+    v.addEventListener("playing", function(){
+      if(!recStarted){ recStarted=true; rec.start(250); }
+      draw();
+    });
     v.addEventListener("timeupdate", function(){
       if(cap!==Infinity && (v.currentTime-startAt)>=cap){ v.pause(); next(); }
     });
@@ -1460,7 +1549,6 @@ function exportProject(){
       URL.revokeObjectURL(url);
       idx++; playNext();
     }
-    if(idx===0){ rec.start(250); }
     var pr=v.play();
     if(pr && pr.catch) pr.catch(function(){ next(); });
   }
@@ -1570,6 +1658,9 @@ $("flashBtn").addEventListener("click", function(){ setFlash(!S.flash); });
 $("flashChip").addEventListener("click", function(){ setFlash(!S.flash); });
 $("settingsBtn").addEventListener("click", function(){ openSheet("camSheetBack"); });
 $("dualChip").addEventListener("click", function(){
+  if(S.dualMode) disableDual(); else openSheet("dualSheetBack");
+});
+$("dualVfBtn").addEventListener("click", function(){
   if(S.dualMode) disableDual(); else openSheet("dualSheetBack");
 });
 $("dualStartBtn").addEventListener("click", enableDual);
@@ -1740,13 +1831,15 @@ Promise.all([idbAll("projects"), idbAll("clips")]).then(function(res){
   if(v[4]) S.timer=v[4];
   if(v[5]) S.shotLen=v[5];
   if(v[6] && FILTERS[v[6]]) S.filter=v[6];
-  if(v[7]){ S.discreet=true; $("stage").classList.add("discreet","portrait"); $("discreetBtn").classList.add("on"); }
+  if(v[7]){ S.discreet=true; $("stage").classList.add("discreet"); $("discreetBtn").classList.add("on"); }
   if(v[8]) S.trimAll=v[8];
   if(v[9]) setGrid(true);
   if(v[10] && (v[10]==="9:16"||v[10]==="16:9"||v[10]==="1:1")) setAspect(v[10]);
   if(v[11]) setCamStyle(v[11], true);
   setRealtime(v[12]===false ? false : true, true);
   if(v[13]) setOrientation(v[13], true);
+  else if(!v[10] && window.innerHeight>=window.innerWidth) setOrientation("portrait", true);
+  else if(!v[13] && v[10]==="9:16") setOrientation("portrait", true);
   if(v[14]) setZoom(v[14], true);
   restoreChipLabels();
   updateResBadge();
