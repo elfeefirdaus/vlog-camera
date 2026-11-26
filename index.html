@@ -135,6 +135,61 @@
   .roll-toggle button.on-a{background:var(--accent);color:#111;}
   .roll-toggle button.on-b{background:#4da3ff;color:#08131f;}
 
+
+  /* ---------- Grid / aspect / zoom / dual ---------- */
+  .grid-overlay{
+    position:absolute;inset:0;pointer-events:none;display:none;z-index:3;
+    background-image:
+      linear-gradient(to right, transparent calc(33.333% - .5px), rgba(255,255,255,.55) 33.333%, transparent calc(33.333% + .5px)),
+      linear-gradient(to right, transparent calc(66.666% - .5px), rgba(255,255,255,.55) 66.666%, transparent calc(66.666% + .5px)),
+      linear-gradient(to bottom, transparent calc(33.333% - .5px), rgba(255,255,255,.55) 33.333%, transparent calc(33.333% + .5px)),
+      linear-gradient(to bottom, transparent calc(66.666% - .5px), rgba(255,255,255,.55) 66.666%, transparent calc(66.666% + .5px));
+  }
+  .stage.asp-916{aspect-ratio:9/16;width:min(100%,360px);margin:0 auto;}
+  .stage.asp-11{aspect-ratio:1/1;width:min(100%,540px);margin:0 auto;}
+  .stage video#dualMainVideo{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000;
+  }
+  .stage.dual-reacting video#dualMainVideo{display:block;}
+  .stage.dual-reacting video#preview{
+    position:absolute;top:12px;left:12px;width:112px;height:112px;border-radius:50%;
+    border:3px solid #fff;z-index:6;object-fit:cover;background:#000;
+  }
+  .stage.mirror video#dualMainVideo{scale:1 1;}
+  .stage.discreet video#dualMainVideo{transform:none;}
+  .dual-pill{
+    position:absolute;top:64px;left:10px;z-index:8;display:none;align-items:center;gap:8px;
+    background:rgba(10,10,12,.82);color:#fff;border:1px solid rgba(255,255,255,.35);
+    border-radius:99px;padding:0 14px;font-weight:800;min-height:40px;
+  }
+  .dual-pill.show{display:flex;}
+  .vf-bottom{flex-direction:column;align-items:center;gap:8px;}
+  .zoom-pill{
+    pointer-events:auto;display:flex;background:rgba(10,10,12,.8);
+    border:1px solid rgba(255,255,255,.25);border-radius:99px;overflow:hidden;
+  }
+  .zoom-pill button{padding:0 18px;color:#fff;font-weight:700;min-height:40px;}
+  .zoom-pill button.on{background:#fff;color:#111;border-radius:99px;}
+  .dual-bar{
+    display:none;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--accent);border-radius:var(--radius);
+    padding:10px 14px;margin-top:12px;font-size:14px;line-height:1.45;
+  }
+  .dual-bar.show{display:flex;}
+  .dual-bar span{flex:1;min-width:170px;color:var(--ink);}
+  .dual-bar button{
+    background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
+    font-weight:700;border-radius:10px;padding:0 14px;flex:none;
+  }
+  .dual-bar button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+  .seg{
+    display:flex;background:var(--panel-2);border:1px solid var(--line);
+    border-radius:99px;padding:4px;gap:4px;margin-bottom:14px;
+  }
+  .seg button{flex:1;border-radius:99px;font-weight:700;padding:0 8px;min-height:40px;}
+  .seg button.sel{background:var(--ink);color:var(--bg);}
+  body.ui-minimal #lenChip, body.ui-minimal #filterChip, body.ui-minimal #recordHint{display:none;}
+
   /* ---------- Controls ---------- */
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
   .chip{
@@ -294,7 +349,9 @@
     </div>
 
     <div class="stage" id="stage">
+      <video id="dualMainVideo" playsinline></video>
       <video id="preview" autoplay playsinline muted></video>
+      <div class="grid-overlay" id="gridOverlay"></div>
       <div class="cam-msg" id="camMsg"><div id="camMsgText">Camera off</div></div>
       <div class="vf-top">
         <button class="res-badge" id="resBadge" type="button" aria-label="Change resolution and frame rate">
@@ -302,6 +359,15 @@
           <div class="r2" id="resBadgeSub">Tap to change</div>
         </button>
         <div class="vf-btns">
+          <button class="vf-btn" id="gridBtn" type="button" aria-label="Toggle rule-of-thirds grid" title="Grid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+          </button>
+          <button class="vf-btn" id="flashBtn" type="button" aria-label="Flash / torch" title="Flash">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+          </button>
+          <button class="vf-btn" id="settingsBtn" type="button" aria-label="Camera settings" title="Camera settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
           <button class="vf-btn" id="discreetBtn" type="button" aria-label="Discreet mode: hold portrait, record landscape" title="Discreet mode">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
           </button>
@@ -311,13 +377,25 @@
         </div>
       </div>
       <div class="rec-chip" id="recChip"><span class="rec-dot"></span><span id="recChipText">REC 00:00 · SHOT 1/15</span></div>
+      <button class="dual-pill" id="dualPill" type="button" aria-label="Exit dual camera mode">Dual <span aria-hidden="true">✕</span></button>
       <div class="countdown" id="countdown"></div>
       <div class="vf-bottom">
+        <div class="zoom-pill" role="group" aria-label="Zoom">
+          <button type="button" data-zoom="0.5">0.5×</button>
+          <button type="button" data-zoom="1" class="on">1×</button>
+          <button type="button" data-zoom="2">2×</button>
+        </div>
         <div class="roll-toggle" role="group" aria-label="Roll">
           <button type="button" id="rollA" class="on-a">A ROLL</button>
           <button type="button" id="rollB">B ROLL</button>
         </div>
       </div>
+    </div>
+
+    <div class="dual-bar" id="dualBar">
+      <span id="dualBarText">Dual · Take 1: film your main shot with the back camera.</span>
+      <button type="button" id="dualSaveMainBtn" class="primary" style="display:none">Save main shot only</button>
+      <button type="button" id="dualExitBtn">Exit Dual</button>
     </div>
 
     <div class="cam-off-bar" id="camOffBar">
@@ -329,6 +407,9 @@
       <button class="chip" id="timerChip" type="button">Timer · <b>Off</b></button>
       <button class="chip" id="lenChip" type="button">Shot length · <b>Free</b></button>
       <button class="chip" id="filterChip" type="button">Filter · <b>None</b></button>
+      <button class="chip" id="aspectChip" type="button">Aspect · <b>16:9</b></button>
+      <button class="chip" id="dualChip" type="button">Dual · <b>Off</b></button>
+      <button class="chip" id="flashChip" type="button">Flash · <b>Off</b></button>
     </div>
 
     <div class="record-row">
@@ -427,6 +508,7 @@
     <div class="card">
       <h3>Honest limits of a web camera</h3>
       <p>Resolution is a request to the phone: pick 4K and the badge on the camera shows what Safari actually delivers — it may cap below 4K. There's no extra stabilisation beyond what the phone itself does, no background recording, and trimming happens at export rather than frame-by-frame. Flip the camera mid-recording and the flip starts a fresh shot, so nothing is lost.</p>
+      <p><b>Dual mode:</b> iPhone Safari can only open one camera at a time, so Dual here is two takes — main shot first, then your reaction with the main shot playing back — combined into one picture-in-picture video. <b>Flash:</b> the torch isn't exposed to web pages on iPhone, so the Flash button tells you plainly if your phone won't let it light. <b>Zoom</b> uses the camera's own zoom where Safari exposes it; the 0.5× ultra-wide lens isn't available to web pages.</p>
     </div>
   </section>
 </div>
@@ -502,6 +584,46 @@
   </div>
 </div>
 
+
+<!-- Dual sheet -->
+<div class="sheet-back" id="dualSheetBack">
+  <div class="sheet" role="dialog" aria-label="Dual camera">
+    <h3>Dual camera</h3>
+    <p class="sub">The iPhone Camera app's Dual view runs both cameras at once through Apple's own camera system. <b>iPhone Safari only allows one camera at a time in a web page</b>, so a live picture-in-picture isn't possible here — this is the honest version instead.</p>
+    <p class="sub"><b>Take 1:</b> film your main shot with the back camera.<br/><b>Take 2:</b> the app switches to the front camera and plays your main shot back full-screen so you can react to it, with your live face in the circle at the top-left.<br/><b>Then:</b> the two takes are combined into one video with the circle baked in, saved to your Library like any other shot.</p>
+    <p class="sub">If you stop after take 1, you can save it as a normal single-camera shot instead.</p>
+    <button class="btn" id="dualStartBtn" type="button" style="width:100%;margin-bottom:8px;">Start Dual mode</button>
+    <button class="sheet-close" type="button" data-close-sheet>Not now</button>
+  </div>
+</div>
+
+<!-- Camera settings sheet -->
+<div class="sheet-back" id="camSheetBack">
+  <div class="sheet" role="dialog" aria-label="Camera settings">
+    <h3>Camera settings</h3>
+    <p class="sub">Layout and framing for the camera screen.</p>
+    <div class="lbl">Default camera style</div>
+    <div class="seg" id="styleSeg">
+      <button type="button" data-style="minimal">Minimal</button>
+      <button type="button" data-style="speed" class="sel">Speed</button>
+    </div>
+    <div class="lbl">Real-time editing</div>
+    <div class="seg" id="rtSeg">
+      <button type="button" data-rt="off">Off</button>
+      <button type="button" data-rt="on" class="sel">On</button>
+    </div>
+    <p class="sub">On: your chosen filter shows live in the viewfinder while you film. Off: a clean, unfiltered preview.</p>
+    <div class="lbl">Camera orientation</div>
+    <div class="seg" id="orientSeg">
+      <button type="button" data-orient="landscape" class="sel">Landscape</button>
+      <button type="button" data-orient="portrait">Portrait</button>
+      <button type="button" data-orient="low-key">Low-key</button>
+    </div>
+    <p class="sub">Low-key is discreet mode: hold the phone upright and it still records landscape.</p>
+    <button class="sheet-close" type="button" data-close-sheet>Done</button>
+  </div>
+</div>
+
 <!-- Player -->
 <div class="player-back" id="playerBack">
   <video id="player" controls playsinline></video>
@@ -536,8 +658,11 @@ var S = {
   facing:"environment", res:"1080", fps:30, roll:"A",
   timer:0, shotLen:0, filter:"none", discreet:false,
   activeProjectId:null, projects:[], clips:[],
+  grid:false, aspect:"16:9", flash:false, zoom:1,
+  camStyle:"speed", realtime:true, orientation:"landscape",
+  dualMode:false, dualPhase:"idle", dualMain:null,
   recStart:0, recTimerInt:null, actualNote:"",
-  playerClipId:null, trimAll:0, countingDown:false
+  playerClipId:null, trimAll:0, countingDown:false, dualSaving:false
 };
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function $(id){ return document.getElementById(id); }
@@ -717,7 +842,7 @@ function renderLibrary(){
     var btn=document.createElement("button"); btn.className="clip"; btn.type="button";
     var thumb=document.createElement("div"); thumb.className="thumb";
     if(c.poster){ var img=document.createElement("img"); img.src=c.poster; img.alt="Shot "+(c.roll==="A"?"A-roll":"B-roll")+" thumbnail"; thumb.appendChild(img); }
-    var roll=document.createElement("span"); roll.className="roll "+(c.roll==="A"?"a":"b"); roll.textContent=c.roll+" ROLL";
+    var roll=document.createElement("span"); roll.className="roll "+(c.roll==="A"?"a":"b"); roll.textContent= c.dual ? "DUAL" : c.roll+" ROLL"; if(c.dual) roll.className="roll a";
     var dur=document.createElement("span"); dur.className="dur"; dur.textContent=fmtDur(c.duration);
     thumb.appendChild(roll); thumb.appendChild(dur);
     var meta=document.createElement("div"); meta.className="meta";
@@ -764,7 +889,7 @@ function startCamera(){
   if(S.stream){ S.stream.getTracks().forEach(function(t){ t.stop(); }); S.stream=null; }
   return navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
     S.stream=stream; preview.srcObject=stream;
-    preview.style.filter=FILTERS[S.filter].css;
+    preview.style.filter=(S.realtime?FILTERS[S.filter].css:"none");
     $("stage").classList.toggle("mirror", S.facing==="user");
     $("camMsg").style.display="none";
     $("camOffBar").style.display="none";
@@ -777,6 +902,8 @@ function startCamera(){
       }
     }
     updateResBadge();
+    applyZoom(true);
+    if(S.flash) attemptTorch(true, true);
   }).catch(function(err){
     $("camMsg").style.display="flex";
     $("camOffBar").style.display="flex";
@@ -785,7 +912,7 @@ function startCamera(){
   });
 }
 function applyFilter(){
-  preview.style.filter=FILTERS[S.filter].css;
+  preview.style.filter=(S.realtime?FILTERS[S.filter].css:"none");
   $("filterChip").innerHTML="Filter · <b>"+FILTERS[S.filter].label+"</b>";
   $("filterChip").classList.toggle("on", S.filter!=="none");
   kvSet("filter", S.filter);
@@ -810,6 +937,14 @@ function beginRecord(){
   S.recorder.addEventListener("dataavailable", function(ev){ if(ev.data && ev.data.size) S.chunks.push(ev.data); });
   S.recorder.addEventListener("stop", onRecordStop);
   S.recorder.start(250);
+  if(S.dualMode){
+    if(S.dualPhase==="idle") S.dualPhase="main";
+    else if(S.dualPhase==="react-ready"){
+      S.dualPhase="reaction";
+      var dmv=$("dualMainVideo");
+      try{ dmv.currentTime=0; var dp=dmv.play(); if(dp&&dp.catch) dp.catch(function(){}); }catch(e){}
+    }
+  }
   S.recording=true; S.recStart=Date.now();
   $("recordBtn").classList.add("recording");
   $("recChip").classList.add("show");
@@ -817,7 +952,7 @@ function beginRecord(){
   var tick=function(){
     var el=(Date.now()-S.recStart)/1000;
     var leftTxt = S.shotLen ? " · "+Math.max(0, Math.ceil(S.shotLen-el))+"s left" : "";
-    $("recChipText").textContent="REC "+fmtDur(el)+" · SHOT "+n+"/"+p.goal+" · "+S.roll+" ROLL"+leftTxt;
+    $("recChipText").textContent=(S.dualMode ? "DUAL "+(S.dualPhase==="reaction"?"2/2":"1/2")+" · " : "")+"REC "+fmtDur(el)+" · SHOT "+n+"/"+p.goal+" · "+S.roll+" ROLL"+leftTxt;
     if(S.shotLen && el>=S.shotLen){ stopRecord(); }
   };
   tick();
@@ -825,6 +960,25 @@ function beginRecord(){
 }
 function stopRecord(){
   if(S.recorder && S.recording){ try{ S.recorder.stop(); }catch(e){} }
+}
+function saveClipBlob(blob, dur, type, opts){
+  opts=opts||{};
+  var p=activeProject();
+  var clip={
+    id:uid(), projectId:p.id, createdAt:Date.now(), duration:dur,
+    roll:S.roll, resLabel: opts.dual ? "Dual PiP" : RES[S.res].label,
+    fps:S.fps, filter:S.filter, mime:type, blob:blob, poster:null, dual:!!opts.dual
+  };
+  var pp = opts.poster ? Promise.resolve(opts.poster) : makePoster(blob);
+  pp.then(function(poster){
+    clip.poster=poster;
+    return idbPut("clips", clip);
+  }).then(function(){
+    S.clips.push(clip); renderAll();
+    var n=projectClips(p.id).length;
+    toast(opts.dual ? "Dual clip saved — both takes combined into one video."
+      : (n>=p.goal ? "Shot "+n+" saved — plan complete!" : "Shot "+n+" of "+p.goal+" saved."));
+  }).catch(function(){ toast("Couldn't save that clip on this device."); });
 }
 function onRecordStop(){
   S.recording=false;
@@ -834,21 +988,33 @@ function onRecordStop(){
   var type=(S.recorder && S.recorder.mimeType) || "video/webm";
   var blob=new Blob(S.chunks, { type:type });
   var dur=(Date.now()-S.recStart)/1000;
-  if(blob.size<1000 || dur<0.4){ toast("Too short — nothing saved."); return; }
-  var p=activeProject();
-  var clip={
-    id:uid(), projectId:p.id, createdAt:Date.now(), duration:dur,
-    roll:S.roll, resLabel:RES[S.res].label, fps:S.fps, filter:S.filter,
-    mime:type, blob:blob, poster:null
-  };
-  makePoster(blob).then(function(poster){
-    clip.poster=poster;
-    return idbPut("clips", clip);
-  }).then(function(){
-    S.clips.push(clip); renderAll();
-    var n=projectClips(p.id).length;
-    toast(n>=p.goal ? "Shot "+n+" saved — plan complete!" : "Shot "+n+" of "+p.goal+" saved.");
-  }).catch(function(){ toast("Couldn't save that clip on this device."); });
+  if(blob.size<1000 || dur<0.4){
+    if(S.dualPhase==="main") S.dualPhase="idle";
+    else if(S.dualPhase==="reaction") S.dualPhase="react-ready";
+    toast("Too short — nothing saved."); return;
+  }
+  if(S.dualMode && S.dualPhase==="main"){
+    S.dualMain={ blob:blob, dur:dur, type:type };
+    toast("Main shot in. Now take 2 — your reaction.");
+    enterReaction();
+    return;
+  }
+  if(S.dualMode && S.dualPhase==="reaction"){
+    var main=S.dualMain, react={ blob:blob, dur:dur, type:type };
+    try{ $("dualMainVideo").pause(); }catch(e){}
+    S.dualPhase="compositing";
+    $("dualBarText").textContent="Combining your two takes into one Dual video…";
+    $("dualSaveMainBtn").style.display="none";
+    compositeDual(main, react).then(function(result){
+      saveClipBlob(result.blob, main.dur, result.type, { dual:true, poster:result.poster });
+      cleanupDual(true);
+    }).catch(function(){
+      saveClipBlob(main.blob, main.dur, main.type, {});
+      cleanupDual(true);
+    });
+    return;
+  }
+  saveClipBlob(blob, dur, type, {});
 }
 function makePoster(blob){
   return new Promise(function(res){
@@ -886,6 +1052,7 @@ function toggleRecord(){
   beginRecord();
 }
 function flipCamera(){
+  if(S.dualMode){ toast("Dual uses both cameras across two takes — flip is off while Dual is on."); return; }
   S.facing = S.facing==="environment" ? "user" : "environment";
   kvSet("facing", S.facing);
   if(S.recording){
@@ -900,6 +1067,274 @@ function updateLastClipBtn(){
   var p=activeProject(); if(!p){ $("lastClipBtn").disabled=true; return; }
   var clips=projectClips(p.id);
   $("lastClipBtn").disabled = clips.length===0;
+}
+
+/* ================= Grid / aspect / zoom / flash / settings / dual ================= */
+function segSel(id, attr, val){
+  document.querySelectorAll("#"+id+" button").forEach(function(b){
+    b.classList.toggle("sel", b.getAttribute(attr)===String(val));
+  });
+}
+function setGrid(on){
+  S.grid=on;
+  $("gridOverlay").style.display = on ? "block" : "none";
+  $("gridBtn").classList.toggle("on", on);
+  kvSet("grid", on);
+}
+function setAspect(a){
+  S.aspect=a;
+  var st=$("stage");
+  st.classList.toggle("asp-916", a==="9:16");
+  st.classList.toggle("asp-11", a==="1:1");
+  $("aspectChip").innerHTML="Aspect · <b>"+a+"</b>";
+  $("aspectChip").classList.toggle("on", a!=="16:9");
+  kvSet("aspect", a);
+}
+function updateFlashUI(){
+  $("flashBtn").classList.toggle("on", !!S.flash);
+  $("flashChip").classList.toggle("on", !!S.flash);
+  if($("flashChip").textContent.indexOf("Not on this iPhone")===-1 || S.flash){
+    $("flashChip").innerHTML="Flash · <b>"+(S.flash?"On":"Off")+"</b>";
+  }
+}
+function torchUnsupported(){
+  S.flash=false; updateFlashUI();
+  $("flashChip").innerHTML="Flash · <b>Not on this iPhone</b>";
+  toast("The torch isn't available to web pages on this iPhone — Safari doesn't expose it, so this can't light the flash.");
+}
+function attemptTorch(on, silent){
+  var track=S.stream && S.stream.getVideoTracks()[0];
+  if(!track || !track.applyConstraints){ if(!silent) torchUnsupported(); return; }
+  var caps=null;
+  try{ caps=track.getCapabilities ? track.getCapabilities() : null; }catch(e){}
+  if(!caps || !("torch" in caps)){
+    if(!silent) torchUnsupported();
+    else { S.flash=false; updateFlashUI(); }
+    return;
+  }
+  track.applyConstraints({ advanced:[{ torch:on }] }).then(function(){
+    S.flash=on; updateFlashUI();
+    if(!silent) toast(on ? "Flash on." : "Flash off.");
+  }).catch(function(){ if(!silent) torchUnsupported(); });
+}
+function setFlash(on){
+  if(!S.stream){ toast("Turn the camera on first."); return; }
+  attemptTorch(on, false);
+}
+function setZoomUI(z){
+  document.querySelectorAll(".zoom-pill button").forEach(function(b){
+    b.classList.toggle("on", parseFloat(b.getAttribute("data-zoom"))===z);
+  });
+}
+function digitalZoom(silent){
+  if(S.zoom===0.5){
+    S.zoom=1; setZoomUI(1); preview.style.transform="";
+    if(!silent) toast("0.5× needs the ultra-wide camera — Safari doesn't expose it to web pages here. Staying at 1×.");
+    return;
+  }
+  preview.style.transform = (!S.discreet && S.zoom>1) ? "scale("+S.zoom+")" : "";
+  if(!silent && S.zoom>1) toast("Digital zoom — a crop of the camera view.");
+}
+function applyZoom(silent){
+  var track=S.stream && S.stream.getVideoTracks()[0];
+  if(!track){
+    preview.style.transform = (!S.discreet && S.zoom>1) ? "scale("+S.zoom+")" : "";
+    return;
+  }
+  var caps=null;
+  try{ caps=track.getCapabilities ? track.getCapabilities() : null; }catch(e){}
+  if(caps && caps.zoom && typeof caps.zoom.max==="number"){
+    var val=Math.min(caps.zoom.max, Math.max(caps.zoom.min||1, S.zoom));
+    track.applyConstraints({ advanced:[{ zoom:val }] }).then(function(){
+      preview.style.transform="";
+    }).catch(function(){ digitalZoom(silent); });
+  } else {
+    digitalZoom(silent);
+  }
+}
+function setZoom(z, silent){
+  S.zoom=z; kvSet("zoom", z);
+  setZoomUI(z);
+  applyZoom(silent);
+}
+function setDiscreet(on, silent){
+  S.discreet=on;
+  $("stage").classList.toggle("discreet", on);
+  $("discreetBtn").classList.toggle("on", on);
+  $("stage").classList.toggle("portrait", on);
+  kvSet("discreet", on);
+  if(on){ S.orientation="low-key"; segSel("orientSeg","data-orient","low-key"); kvSet("orientation","low-key"); }
+  else if(S.orientation==="low-key"){ S.orientation="landscape"; segSel("orientSeg","data-orient","landscape"); kvSet("orientation","landscape"); }
+  if(!silent) toast(on ? "Low-key: hold the phone upright — it records landscape." : "Discreet mode off.");
+}
+function setOrientation(o, silent){
+  S.orientation=o; kvSet("orientation", o);
+  segSel("orientSeg","data-orient", o);
+  if(o==="landscape"){
+    if(S.discreet) setDiscreet(false, true);
+    $("stage").classList.remove("portrait");
+    S.orientation="landscape"; segSel("orientSeg","data-orient","landscape");
+  } else if(o==="portrait"){
+    if(S.discreet) setDiscreet(false, true);
+    $("stage").classList.add("portrait");
+    S.orientation="portrait"; segSel("orientSeg","data-orient","portrait");
+  } else if(o==="low-key"){
+    setDiscreet(true, silent);
+  }
+}
+function setCamStyle(style, silent){
+  S.camStyle=style; kvSet("camStyle", style);
+  document.body.classList.toggle("ui-minimal", style==="minimal");
+  segSel("styleSeg","data-style", style);
+  if(!silent) toast(style==="minimal" ? "Minimal style — fewer controls on screen." : "Speed style — all controls on screen.");
+}
+function setRealtime(on, silent){
+  S.realtime=on; kvSet("realtime", on);
+  segSel("rtSeg","data-rt", on?"on":"off");
+  preview.style.filter = on ? FILTERS[S.filter].css : "none";
+  if(!silent) toast(on ? "Real-time editing on — filter shows live." : "Real-time editing off — clean preview.");
+}
+
+/* ---- Dual camera (two takes, one PiP video) ---- */
+var dualMainURL=null;
+function enableDual(){
+  closeSheets();
+  S.dualMode=true; S.dualPhase="idle";
+  $("dualPill").classList.add("show");
+  $("dualBar").classList.add("show");
+  $("dualSaveMainBtn").style.display="none";
+  $("dualBarText").textContent="Dual · Take 1: film your main shot with the back camera.";
+  $("dualChip").classList.add("on");
+  $("dualChip").innerHTML="Dual · <b>On</b>";
+  if(S.facing!=="environment"){
+    S.facing="environment"; kvSet("facing","environment");
+    if(S.stream) startCamera();
+  }
+  toast("Dual on — take 1 is your main shot (back camera).");
+}
+function cleanupDual(silent){
+  S.dualMode=false; S.dualPhase="idle"; S.dualMain=null;
+  $("stage").classList.remove("dual-reacting");
+  $("dualPill").classList.remove("show");
+  $("dualBar").classList.remove("show");
+  $("dualChip").classList.remove("on");
+  $("dualChip").innerHTML="Dual · <b>Off</b>";
+  var dm=$("dualMainVideo");
+  try{ dm.pause(); }catch(e){}
+  if(dualMainURL){ URL.revokeObjectURL(dualMainURL); dualMainURL=null; }
+  dm.removeAttribute("src");
+  try{ dm.load(); }catch(e){}
+  if(S.facing!=="environment"){
+    S.facing="environment"; kvSet("facing","environment");
+    if(S.stream && !S.recording) startCamera();
+  }
+  if(!silent) toast("Dual off.");
+}
+function disableDual(){
+  if(S.recording){ toast("Stop recording first."); return; }
+  if(S.dualPhase==="react-ready" && S.dualMain){
+    saveClipBlob(S.dualMain.blob, S.dualMain.dur, S.dualMain.type, {});
+    cleanupDual(true);
+    return;
+  }
+  cleanupDual(false);
+}
+function enterReaction(){
+  S.dualPhase="react-ready";
+  $("dualBarText").textContent="Dual · Take 2: your main shot plays back full-screen — react to it. You're live in the circle.";
+  $("dualSaveMainBtn").style.display="";
+  S.facing="user"; kvSet("facing","user");
+  $("stage").classList.add("dual-reacting");
+  var dm=$("dualMainVideo");
+  if(dualMainURL) URL.revokeObjectURL(dualMainURL);
+  dualMainURL=URL.createObjectURL(S.dualMain.blob);
+  dm.src=dualMainURL; dm.loop=true; dm.playsInline=true;
+  startCamera();
+}
+function compositeDual(main, react){
+  return new Promise(function(resolve, reject){
+    var W=1280, H=720;
+    var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    var mv=document.createElement("video");
+    mv.playsInline=true; mv.preload="auto"; mv.src=URL.createObjectURL(main.blob);
+    var rv=document.createElement("video");
+    rv.playsInline=true; rv.preload="auto"; rv.src=URL.createObjectURL(react.blob);
+    var cs=canvas.captureStream(30);
+    var combined=new MediaStream();
+    cs.getVideoTracks().forEach(function(t){ combined.addTrack(t); });
+    var AC=window.AudioContext||window.webkitAudioContext;
+    var actx=null;
+    if(AC){
+      try{
+        actx=new AC(); if(actx.resume) actx.resume();
+        var dest=actx.createMediaStreamDestination();
+        dest.stream.getAudioTracks().forEach(function(t){ combined.addTrack(t); });
+        [mv,rv].forEach(function(v){
+          try{ actx.createMediaElementSource(v).connect(dest); }catch(e){}
+        });
+      }catch(e){ actx=null; }
+    }
+    if(!actx){ mv.muted=true; rv.muted=true; }
+    var mime=pickMime(), rec;
+    try{
+      rec = mime ? new MediaRecorder(combined,{ mimeType:mime, videoBitsPerSecond:8000000 }) : new MediaRecorder(combined);
+    }catch(e){ reject(new Error("recorder")); return; }
+    var parts=[];
+    rec.addEventListener("dataavailable", function(ev){ if(ev.data.size) parts.push(ev.data); });
+    var poster=null, stopped=false;
+    function drawCover(v,x,y,w,h){
+      var vw=v.videoWidth||16, vh=v.videoHeight||9;
+      var sa=vw/vh, ta=w/h, sw,sh,sx,sy;
+      if(sa>ta){ sh=vh; sw=vh*ta; sx=(vw-sw)/2; sy=0; }
+      else { sw=vw; sh=vw/ta; sx=0; sy=(vh-sh)/2; }
+      try{ ctx.drawImage(v,sx,sy,sw,sh,x,y,w,h); }catch(e){}
+    }
+    function draw(){
+      if(stopped) return;
+      ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+      if(mv.readyState>=2) drawCover(mv,0,0,W,H);
+      var r=104, cx=24+r, cy=24+r;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
+      ctx.fillStyle="#111"; ctx.fillRect(cx-r,cy-r,r*2,r*2);
+      if(rv.readyState>=2) drawCover(rv,cx-r,cy-r,r*2,r*2);
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+      ctx.lineWidth=6; ctx.strokeStyle="#fff"; ctx.stroke();
+      if(!poster && mv.currentTime>0.3){
+        try{ poster=canvas.toDataURL("image/jpeg",0.6); }catch(e){}
+      }
+      requestAnimationFrame(draw);
+    }
+    function finish(){
+      if(stopped) return; stopped=true;
+      setTimeout(function(){ try{ rec.stop(); }catch(e){} }, 300);
+    }
+    rec.addEventListener("stop", function(){
+      var out=new Blob(parts, { type: rec.mimeType||"video/webm" });
+      if(actx) actx.close();
+      URL.revokeObjectURL(mv.src); URL.revokeObjectURL(rv.src);
+      if(out.size<1000) reject(new Error("empty"));
+      else resolve({ blob:out, type: rec.mimeType||"video/webm", poster:poster });
+    });
+    var ready=0;
+    function onReady(){
+      ready++;
+      if(ready===2){
+        rec.start(250); draw();
+        var p1=mv.play(); if(p1&&p1.catch) p1.catch(function(){ finish(); });
+        var p2=rv.play(); if(p2&&p2.catch) p2.catch(function(){});
+        setTimeout(finish, (main.dur+2.5)*1000);
+      }
+    }
+    [mv,rv].forEach(function(v){
+      if(v.readyState>=1) onReady();
+      else v.addEventListener("loadedmetadata", onReady, { once:true });
+    });
+    mv.addEventListener("ended", finish);
+    mv.addEventListener("error", function(){ reject(new Error("main take")); });
+  });
 }
 
 /* ================= Player ================= */
@@ -1061,13 +1496,18 @@ function openOptSheet(mode){
   if(mode==="timer"){
     $("optSheetTitle").textContent="Timer";
     $("optSheetSub").textContent="Counts down before recording starts — time to get in position.";
-    items=[{v:0,l:"Off"},{v:3,l:"3 sec"},{v:5,l:"5 sec"},{v:10,l:"10 sec"}];
+    items=[{v:0,l:"Off"},{v:3,l:"3 sec"},{v:10,l:"10 sec"}];
     var cur=S.timer;
   } else if(mode==="len"){
     $("optSheetTitle").textContent="Shot length";
     $("optSheetSub").textContent="Recording stops by itself at this length. Keep holding nothing — just talk.";
     items=[{v:0,l:"Free"},{v:5,l:"5 sec"},{v:10,l:"10 sec"},{v:15,l:"15 sec"},{v:30,l:"30 sec"},{v:60,l:"60 sec"}];
     var cur2=S.shotLen; cur=cur2;
+  } else if(mode==="aspect"){
+    $("optSheetTitle").textContent="Aspect ratio";
+    $("optSheetSub").textContent="Frame shape: 9:16 for Shorts and Reels, 16:9 for YouTube, 1:1 square.";
+    items=[{v:"9:16",l:"9:16 · Vertical"},{v:"16:9",l:"16:9 · Wide"},{v:"1:1",l:"1:1 · Square"}];
+    var cur4=S.aspect; cur=cur4;
   } else {
     $("optSheetTitle").textContent="Filter";
     $("optSheetSub").textContent="Live colour look, baked into the recording.";
@@ -1086,6 +1526,8 @@ function openOptSheet(mode){
         S.shotLen=it.v; kvSet("shotLen", it.v);
         $("lenChip").innerHTML="Shot length · <b>"+(it.v? it.v+"s":"Free")+"</b>";
         $("lenChip").classList.toggle("on", !!it.v);
+      } else if(optMode==="aspect"){
+        setAspect(it.v);
       } else {
         S.filter=it.v; applyFilter();
       }
@@ -1122,14 +1564,36 @@ $("goalBtn").addEventListener("click", function(){ openSheet("goalSheetBack"); }
 $("timerChip").addEventListener("click", function(){ openOptSheet("timer"); });
 $("lenChip").addEventListener("click", function(){ openOptSheet("len"); });
 $("filterChip").addEventListener("click", function(){ openOptSheet("filter"); });
-$("discreetBtn").addEventListener("click", function(){
-  S.discreet=!S.discreet;
-  $("stage").classList.toggle("discreet", S.discreet);
-  $("discreetBtn").classList.toggle("on", S.discreet);
-  $("stage").classList.toggle("portrait", S.discreet);
-  kvSet("discreet", S.discreet);
-  toast(S.discreet ? "Discreet mode: hold the phone upright — it records landscape." : "Discreet mode off.");
+$("aspectChip").addEventListener("click", function(){ openOptSheet("aspect"); });
+$("gridBtn").addEventListener("click", function(){ setGrid(!S.grid); });
+$("flashBtn").addEventListener("click", function(){ setFlash(!S.flash); });
+$("flashChip").addEventListener("click", function(){ setFlash(!S.flash); });
+$("settingsBtn").addEventListener("click", function(){ openSheet("camSheetBack"); });
+$("dualChip").addEventListener("click", function(){
+  if(S.dualMode) disableDual(); else openSheet("dualSheetBack");
 });
+$("dualStartBtn").addEventListener("click", enableDual);
+$("dualPill").addEventListener("click", disableDual);
+$("dualExitBtn").addEventListener("click", disableDual);
+$("dualSaveMainBtn").addEventListener("click", function(){
+  if(S.dualMain){
+    saveClipBlob(S.dualMain.blob, S.dualMain.dur, S.dualMain.type, {});
+    cleanupDual(true);
+  }
+});
+document.querySelectorAll(".zoom-pill button").forEach(function(b){
+  b.addEventListener("click", function(){ setZoom(parseFloat(b.getAttribute("data-zoom")), false); });
+});
+document.querySelectorAll("#styleSeg button").forEach(function(b){
+  b.addEventListener("click", function(){ setCamStyle(b.getAttribute("data-style")); });
+});
+document.querySelectorAll("#rtSeg button").forEach(function(b){
+  b.addEventListener("click", function(){ setRealtime(b.getAttribute("data-rt")==="on"); });
+});
+document.querySelectorAll("#orientSeg button").forEach(function(b){
+  b.addEventListener("click", function(){ setOrientation(b.getAttribute("data-orient")); });
+});
+$("discreetBtn").addEventListener("click", function(){ setDiscreet(!S.discreet); });
 function setRoll(r){
   S.roll=r;
   $("rollA").className = r==="A" ? "on-a" : "";
@@ -1203,7 +1667,7 @@ $("backupBtn").addEventListener("click", function(){
   var data={
     app:"vlog-camera-github", version:1, exportedAt:new Date().toISOString(),
     projects:S.projects.map(function(p){ return { id:p.id, name:p.name, goal:p.goal, createdAt:p.createdAt }; }),
-    clips:S.clips.map(function(c){ return { id:c.id, projectId:c.projectId, createdAt:c.createdAt, duration:c.duration, roll:c.roll, resLabel:c.resLabel, fps:c.fps }; })
+    clips:S.clips.map(function(c){ return { id:c.id, projectId:c.projectId, createdAt:c.createdAt, duration:c.duration, roll:c.roll, resLabel:c.resLabel, fps:c.fps, dual:!!c.dual }; })
   };
   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}), "vlog-camera-backup.json");
   toast("Backup downloaded — keep it somewhere safe.");
@@ -1249,6 +1713,9 @@ function restoreChipLabels(){
   $("filterChip").innerHTML="Filter · <b>"+FILTERS[S.filter].label+"</b>";
   $("filterChip").classList.toggle("on", S.filter!=="none");
   $("trimAllSelect").value=String(S.trimAll||0);
+  $("aspectChip").innerHTML="Aspect · <b>"+S.aspect+"</b>";
+  $("aspectChip").classList.toggle("on", S.aspect!=="16:9");
+  $("flashChip").innerHTML="Flash · <b>"+(S.flash?"On":"Off")+"</b>";
 }
 Promise.all([idbAll("projects"), idbAll("clips")]).then(function(res){
   S.projects=res[0].sort(function(a,b){return a.createdAt-b.createdAt;});
@@ -1261,7 +1728,8 @@ Promise.all([idbAll("projects"), idbAll("clips")]).then(function(res){
 }).then(function(){
   return Promise.all([
     kvGet("activeProjectId"), kvGet("res"), kvGet("fps"), kvGet("facing"),
-    kvGet("timer"), kvGet("shotLen"), kvGet("filter"), kvGet("discreet"), kvGet("trimAll")
+    kvGet("timer"), kvGet("shotLen"), kvGet("filter"), kvGet("discreet"), kvGet("trimAll"),
+    kvGet("grid"), kvGet("aspect"), kvGet("camStyle"), kvGet("realtime"), kvGet("orientation"), kvGet("zoom")
   ]);
 }).then(function(v){
   if(v[0] && S.projects.some(function(p){return p.id===v[0];})) S.activeProjectId=v[0];
@@ -1274,6 +1742,12 @@ Promise.all([idbAll("projects"), idbAll("clips")]).then(function(res){
   if(v[6] && FILTERS[v[6]]) S.filter=v[6];
   if(v[7]){ S.discreet=true; $("stage").classList.add("discreet","portrait"); $("discreetBtn").classList.add("on"); }
   if(v[8]) S.trimAll=v[8];
+  if(v[9]) setGrid(true);
+  if(v[10] && (v[10]==="9:16"||v[10]==="16:9"||v[10]==="1:1")) setAspect(v[10]);
+  if(v[11]) setCamStyle(v[11], true);
+  setRealtime(v[12]===false ? false : true, true);
+  if(v[13]) setOrientation(v[13], true);
+  if(v[14]) setZoom(v[14], true);
   restoreChipLabels();
   updateResBadge();
   renderAll();
