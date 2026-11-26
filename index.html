@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#0b0b0d" />
+<link rel="icon" href="data:," />
+<title>Vlog Camera (GitHub)</title>
+<style>
+  :root{
+    --accent:#FFDB00;
+    --accent-ink:#111100;
+    --bg:#f4f4f2;
+    --panel:#ffffff;
+    --panel-2:#ececea;
+    --ink:#17171a;
+    --muted:#5c5c63;
+    --line:#d9d9d4;
+    --danger:#e5484d;
+    --ok:#1f9d57;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b0b0d;
+      --panel:#17171b;
+      --panel-2:#222228;
+      --ink:#f5f5f2;
+      --muted:#a7a7b0;
+      --line:#2e2e36;
+    }
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  }
+  button,[role="button"],select,input,summary{min-height:44px;}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;}
+  h1,h2,h3{margin:0;}
+  .wrap{max-width:760px;margin:0 auto;padding:12px 14px 0;}
+
+  /* ---------- Plan / progress ---------- */
+  .plan-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:12px;
+  }
+  .plan-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .plan-top select{
+    flex:1;min-width:140px;font:inherit;font-weight:600;color:var(--ink);
+    background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:0 10px;
+  }
+  .goal-btn{
+    background:var(--accent);color:var(--accent-ink);font-weight:700;
+    border-radius:10px;padding:0 14px;font-size:14px;
+  }
+  .plan-count{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:10px;}
+  .plan-count small{font-size:14px;font-weight:600;color:var(--muted);}
+  .bar{height:14px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden;margin-top:8px;display:flex;}
+  .bar .fill-a{background:var(--accent);height:100%;transition:width .35s ease;}
+  .bar .fill-b{background:#4da3ff;height:100%;transition:width .35s ease;}
+  .plan-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted);}
+  .plan-meta b{color:var(--ink);}
+  .plan-done{margin-top:8px;font-size:14px;font-weight:700;color:var(--ok);display:none;}
+  .plan-done.show{display:block;}
+
+  /* ---------- Viewfinder ---------- */
+  .stage{
+    position:relative;background:#000;border-radius:18px;overflow:hidden;
+    aspect-ratio:16/9;width:100%;
+  }
+  .stage.portrait{aspect-ratio:9/12;}
+  .stage video{
+    width:100%;height:100%;object-fit:cover;display:block;background:#000;
+  }
+  .stage.discreet video{transform:rotate(90deg) scale(1.78);transform-origin:center;}
+  .stage.mirror video{scale:-1 1;}
+  .stage.discreet.mirror video{transform:rotate(90deg) scale(1.78);scale:-1 1;}
+  .vf-top{
+    position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
+    padding:10px;gap:8px;pointer-events:none;
+  }
+  .vf-top > *{pointer-events:auto;}
+  .res-badge{
+    background:rgba(10,10,12,.78);color:#fff;border:1px solid rgba(255,255,255,.25);
+    border-radius:10px;padding:6px 10px;text-align:left;min-height:44px;
+  }
+  .res-badge .r1{font-weight:800;font-size:14px;color:var(--accent);line-height:1.1;}
+  .res-badge .r2{font-size:11px;color:#d7d7dc;line-height:1.2;}
+  .vf-btns{display:flex;gap:8px;}
+  .vf-btn{
+    width:44px;height:44px;border-radius:50%;background:rgba(10,10,12,.78);color:#fff;
+    border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;
+  }
+  .vf-btn svg{width:22px;height:22px;}
+  .vf-btn.on{background:var(--accent);color:#111;border-color:var(--accent);}
+  .rec-chip{
+    position:absolute;top:64px;left:50%;transform:translateX(-50%);
+    background:rgba(10,10,12,.8);color:#fff;border-radius:99px;padding:7px 14px;
+    font-weight:700;font-size:14px;display:none;align-items:center;gap:8px;white-space:nowrap;
+  }
+  .rec-chip.show{display:flex;}
+  .rec-dot{width:10px;height:10px;border-radius:50%;background:#ff3b30;animation:blink 1s steps(2) infinite;}
+  @keyframes blink{50%{opacity:.25;}}
+  @media (prefers-reduced-motion: reduce){.rec-dot{animation:none;}}
+  .countdown{
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    font-size:110px;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.7);
+  }
+  .countdown.show{display:flex;}
+  .cam-msg{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+    color:#8b8b93;padding:24px;font-size:14px;background:#101013;pointer-events:none;
+  }
+  .cam-off-bar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin-top:12px;font-size:14px;color:var(--muted);line-height:1.45;
+  }
+  .cam-off-bar span{flex:1;min-width:180px;}
+  .cam-off-bar button{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:10px;padding:0 16px;flex:none;}
+  .vf-bottom{
+    position:absolute;left:0;right:0;bottom:0;padding:10px;display:flex;justify-content:center;pointer-events:none;
+  }
+  .roll-toggle{
+    pointer-events:auto;display:flex;background:rgba(10,10,12,.8);border:1px solid rgba(255,255,255,.25);border-radius:99px;overflow:hidden;
+  }
+  .roll-toggle button{padding:0 20px;color:#fff;font-weight:800;min-height:44px;}
+  .roll-toggle button.on-a{background:var(--accent);color:#111;}
+  .roll-toggle button.on-b{background:#4da3ff;color:#08131f;}
+
+  /* ---------- Controls ---------- */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .chip{
+    background:var(--panel);border:1px solid var(--line);border-radius:99px;
+    padding:0 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;
+  }
+  .chip b{color:var(--muted);font-weight:600;}
+  .chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%, var(--panel));}
+  .record-row{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px 0 4px;}
+  .side-btn{
+    width:52px;height:52px;border-radius:50%;background:var(--panel);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--ink);
+  }
+  .side-btn svg{width:24px;height:24px;}
+  .side-btn:disabled{opacity:.35;}
+  .record-btn{
+    width:82px;height:82px;border-radius:50%;background:#fff;border:5px solid var(--accent);
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .record-btn .core{width:56px;height:56px;border-radius:50%;background:#ff3b30;transition:all .15s;}
+  .record-btn.recording .core{border-radius:14px;width:44px;height:44px;}
+  .record-btn:disabled{opacity:.4;}
+  .hint{text-align:center;color:var(--muted);font-size:13px;margin:2px 0 0;}
+
+  /* ---------- Sheets ---------- */
+  .sheet-back{
+    position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:40;
+  }
+  .sheet-back.show{display:block;}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--panel);color:var(--ink);
+    border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+    max-width:760px;margin:0 auto;max-height:82vh;overflow:auto;
+  }
+  .sheet h3{font-size:18px;margin-bottom:4px;}
+  .sheet p.sub{color:var(--muted);font-size:14px;margin:0 0 12px;line-height:1.45;}
+  .opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+  .opt-grid.two{grid-template-columns:repeat(2,1fr);}
+  .opt{
+    border:1px solid var(--line);background:var(--panel-2);border-radius:12px;
+    padding:10px 6px;font-weight:700;text-align:center;font-size:15px;
+  }
+  .opt small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px;}
+  .opt.sel{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);}
+  .opt.sel small{color:var(--accent-ink);opacity:.75;}
+  .sheet .lbl{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px;}
+  .sheet-close{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;font-weight:700;margin-top:6px;}
+
+  /* ---------- Tabs & sections ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);
+    border-top:1px solid var(--line);display:flex;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tabbar button{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-size:11px;font-weight:600;color:var(--muted);padding:8px 0 6px;min-height:56px;
+  }
+  .tabbar button svg{width:23px;height:23px;}
+  .tabbar button.on{color:var(--ink);}
+  .tabbar button.on svg{color:#b89b00;}
+  @media (prefers-color-scheme: dark){.tabbar button.on svg{color:var(--accent);}}
+  section.page{display:none;}
+  section.page.on{display:block;}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px;flex-wrap:wrap;}
+  .sec-head h2{font-size:20px;}
+  .btn{
+    background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:10px;padding:0 16px;font-size:14px;
+  }
+  .btn.ghost{background:var(--panel);border:1px solid var(--line);color:var(--ink);}
+  .btn.danger{background:var(--panel);border:1px solid var(--danger);color:var(--danger);}
+  .btn:disabled{opacity:.45;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+  .card h3{font-size:16px;margin-bottom:6px;}
+  .card p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 8px;}
+  .card p:last-child{margin-bottom:0;}
+
+  /* ---------- Library ---------- */
+  .clip-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  @media (min-width:560px){.clip-grid{grid-template-columns:repeat(3,1fr);}}
+  .clip{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;width:100%;
+  }
+  .clip .thumb{position:relative;aspect-ratio:16/9;background:#000;}
+  .clip .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .clip .thumb .dur{
+    position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.75);color:#fff;
+    font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;
+  }
+  .clip .thumb .roll{
+    position:absolute;left:6px;top:6px;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;
+  }
+  .roll.a{background:var(--accent);color:#111;}
+  .roll.b{background:#4da3ff;color:#08131f;}
+  .clip .meta{padding:8px 10px;font-size:12px;color:var(--muted);line-height:1.45;}
+  .clip .meta b{color:var(--ink);font-size:13px;}
+  .day-label{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.05em;}
+  .empty{color:var(--muted);font-size:15px;text-align:center;padding:28px 16px;line-height:1.55;}
+  .trim-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .trim-row select{font:inherit;background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-weight:600;}
+
+  /* ---------- Projects ---------- */
+  .proj-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);}
+  .proj-row:last-child{border-bottom:0;}
+  .proj-row .info{flex:1;min-width:0;}
+  .proj-row .info b{font-size:15px;}
+  .proj-row .info div{font-size:13px;color:var(--muted);}
+  .active-tag{background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px;}
+  .icon-btn{width:44px;height:44px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;}
+  .icon-btn svg{width:20px;height:20px;}
+
+  /* ---------- Player modal ---------- */
+  .player-back{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:none;flex-direction:column;}
+  .player-back.show{display:flex;}
+  .player-back video{flex:1;width:100%;min-height:0;background:#000;}
+  .player-bar{display:flex;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));flex-wrap:wrap;}
+  .player-bar button{flex:1;background:#222228;color:#fff;border:1px solid #3a3a42;border-radius:10px;font-weight:700;font-size:14px;padding:0 8px;}
+
+  /* ---------- Setup ---------- */
+  ol.steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.6;}
+  ol.steps li{margin-bottom:6px;}
+  ol.steps b, .card p b{color:var(--ink);}
+  code{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;color:var(--ink);}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));
+    background:#17171b;color:#fff;border:1px solid #3a3a42;border-radius:99px;padding:10px 18px;
+    font-size:14px;font-weight:600;z-index:60;display:none;max-width:88vw;text-align:center;
+  }
+  .toast.show{display:block;}
+  .export-status{font-size:14px;color:var(--muted);margin-top:8px;display:none;}
+  .export-status.show{display:block;}
+  progress{width:100%;height:10px;accent-color:#b89b00;margin-top:6px;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ================= CAMERA ================= -->
+  <section class="page on" id="page-camera">
+
+    <div class="plan-card" aria-label="Shot plan progress">
+      <div class="plan-top">
+        <select id="projectSelect" aria-label="Active project"></select>
+        <button class="goal-btn" id="goalBtn" type="button">Set goal</button>
+      </div>
+      <div class="plan-count"><span id="planDone">0</span><small> of </small><span id="planGoal">15</span><small> shots</small></div>
+      <div class="bar" role="progressbar" aria-label="Shots recorded versus goal" id="planBar">
+        <div class="fill-a" id="fillA" style="width:0%"></div>
+        <div class="fill-b" id="fillB" style="width:0%"></div>
+      </div>
+      <div class="plan-meta">
+        <span><b id="metaA">0</b> A-roll · <b id="metaB">0</b> B-roll</span>
+        <span id="metaLeft"><b>15</b> to go</span>
+      </div>
+      <div class="plan-done" id="planDoneMsg">Plan complete — nice work. Extra shots still save to this project.</div>
+    </div>
+
+    <div class="stage" id="stage">
+      <video id="preview" autoplay playsinline muted></video>
+      <div class="cam-msg" id="camMsg"><div id="camMsgText">Camera off</div></div>
+      <div class="vf-top">
+        <button class="res-badge" id="resBadge" type="button" aria-label="Change resolution and frame rate">
+          <div class="r1" id="resBadgeMain">1080p · 30 FPS</div>
+          <div class="r2" id="resBadgeSub">Tap to change</div>
+        </button>
+        <div class="vf-btns">
+          <button class="vf-btn" id="discreetBtn" type="button" aria-label="Discreet mode: hold portrait, record landscape" title="Discreet mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+          </button>
+          <button class="vf-btn" id="flipBtn" type="button" aria-label="Flip camera" title="Flip camera">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="rec-chip" id="recChip"><span class="rec-dot"></span><span id="recChipText">REC 00:00 · SHOT 1/15</span></div>
+      <div class="countdown" id="countdown"></div>
+      <div class="vf-bottom">
+        <div class="roll-toggle" role="group" aria-label="Roll">
+          <button type="button" id="rollA" class="on-a">A ROLL</button>
+          <button type="button" id="rollB">B ROLL</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cam-off-bar" id="camOffBar">
+      <span id="camOffText">Your clips stay on this phone — nothing is uploaded.</span>
+      <button type="button" id="startCamBtn">Turn camera on</button>
+    </div>
+
+    <div class="chips">
+      <button class="chip" id="timerChip" type="button">Timer · <b>Off</b></button>
+      <button class="chip" id="lenChip" type="button">Shot length · <b>Free</b></button>
+      <button class="chip" id="filterChip" type="button">Filter · <b>None</b></button>
+    </div>
+
+    <div class="record-row">
+      <button class="side-btn" id="lastClipBtn" type="button" aria-label="Open last clip" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>
+      </button>
+      <button class="record-btn" id="recordBtn" type="button" aria-label="Record" disabled>
+        <span class="core"></span>
+      </button>
+      <button class="side-btn" id="libBtn" type="button" aria-label="Go to library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+    </div>
+    <p class="hint" id="recordHint">A-roll is you talking. B-roll is scenery — switch any time, even mid-recording.</p>
+  </section>
+
+  <!-- ================= LIBRARY ================= -->
+  <section class="page" id="page-library">
+    <div class="sec-head">
+      <h2 id="libTitle">Library</h2>
+      <button class="btn" id="exportBtn" type="button">Export project video</button>
+    </div>
+    <div class="card">
+      <h3>Trim all</h3>
+      <p>Set one length and every clip in this project is trimmed to it when you export. Originals are never changed.</p>
+      <div class="trim-row">
+        <select id="trimAllSelect" aria-label="Trim all length">
+          <option value="0">Off — keep full clips</option>
+          <option value="3">3 seconds each</option>
+          <option value="5">5 seconds each</option>
+          <option value="8">8 seconds each</option>
+          <option value="10">10 seconds each</option>
+          <option value="15">15 seconds each</option>
+        </select>
+        <span style="font-size:13px;color:var(--muted)" id="trimNote"></span>
+      </div>
+      <div class="export-status" id="exportStatus">
+        <span id="exportText">Exporting…</span>
+        <progress id="exportProg" value="0" max="100"></progress>
+      </div>
+    </div>
+    <div id="libBody"></div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section class="page" id="page-projects">
+    <div class="sec-head">
+      <h2>Projects</h2>
+      <button class="btn" id="newProjectBtn" type="button">New project</button>
+    </div>
+    <div id="projectList"></div>
+    <div class="card">
+      <h3>Shot goals</h3>
+      <p>A goal is a target, not a limit. <b>Quick vlog — 8 shots</b>, <b>Standard vlog — 15 shots</b>, <b>Full travel day — 25 shots</b>, or set your own number on any project. The progress bar on the camera screen fills as you record.</p>
+    </div>
+  </section>
+
+  <!-- ================= SETUP ================= -->
+  <section class="page" id="page-setup">
+    <div class="sec-head"><h2>Setup &amp; backup</h2></div>
+
+    <div class="card">
+      <h3>Put it on your iPhone Home Screen</h3>
+      <ol class="steps">
+        <li>Open this page's link in <b>Safari</b> on your iPhone.</li>
+        <li>Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</li>
+        <li>It now opens full-screen like an app — no browser bars.</li>
+        <li>The camera only works from the <b>https</b> link. A copy opened from the Files app can't use the camera.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>Host it on your GitHub</h3>
+      <p>This version is a single static page — no server, no account, no subscription. Everything (projects, clips, settings) is stored on the phone itself, so it can live on GitHub Pages next to your other apps:</p>
+      <ol class="steps">
+        <li>Create a repo, e.g. <code>vlog-camera</code>, and add this page as <code>index.html</code>.</li>
+        <li>In the repo: <b>Settings → Pages → Deploy from branch → main</b>.</li>
+        <li>Open the Pages link it gives you in Safari, then Add to Home Screen as above.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>Back up before you clear anything</h3>
+      <p>Clips live in this browser's storage on your phone. Clearing Safari history or website data can wipe them — so export anything you want to keep. <b>Export project video</b> (Library tab) saves a finished vlog; the buttons below save a backup of your project list and download every clip.</p>
+      <div class="trim-row">
+        <button class="btn ghost" id="backupBtn" type="button">Download backup file</button>
+        <button class="btn ghost" id="downloadAllBtn" type="button">Download all clips</button>
+        <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer;">
+          Restore backup
+          <input type="file" id="restoreInput" accept="application/json" style="display:none" />
+        </label>
+      </div>
+      <p style="margin-top:10px;">A backup file holds your projects and shot goals. Clips themselves are saved with “Download all clips” — restore brings the projects back, and clips already on the phone stay matched to them.</p>
+    </div>
+
+    <div class="card">
+      <h3>Honest limits of a web camera</h3>
+      <p>Resolution is a request to the phone: pick 4K and the badge on the camera shows what Safari actually delivers — it may cap below 4K. There's no extra stabilisation beyond what the phone itself does, no background recording, and trimming happens at export rather than frame-by-frame. Flip the camera mid-recording and the flip starts a fresh shot, so nothing is lost.</p>
+    </div>
+  </section>
+</div>
+
+<!-- Tab bar -->
+<nav class="tabbar" aria-label="Main">
+  <button type="button" data-tab="camera" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>
+    Camera
+  </button>
+  <button type="button" data-tab="library">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Library
+  </button>
+  <button type="button" data-tab="projects">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    Projects
+  </button>
+  <button type="button" data-tab="setup">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Setup
+  </button>
+</nav>
+
+<!-- Resolution sheet -->
+<div class="sheet-back" id="resSheetBack">
+  <div class="sheet" role="dialog" aria-label="Resolution and frame rate">
+    <h3>Resolution</h3>
+    <p class="sub">Applies straight away — the camera restarts with the new setting and the badge shows what your phone actually delivers.</p>
+    <div class="lbl">Resolution</div>
+    <div class="opt-grid" id="resGrid">
+      <button class="opt" data-res="720" type="button">720p<small>HD · smallest files</small></button>
+      <button class="opt" data-res="1080" type="button">1080p<small>Full HD</small></button>
+      <button class="opt" data-res="4k" type="button">4K<small>Ultra HD</small></button>
+    </div>
+    <div class="lbl">Frame rate</div>
+    <div class="opt-grid" id="fpsGrid">
+      <button class="opt" data-fps="24" type="button">24 FPS<small>Film look</small></button>
+      <button class="opt" data-fps="30" type="button">30 FPS<small>Standard vlog</small></button>
+      <button class="opt" data-fps="60" type="button">60 FPS<small>Smooth motion</small></button>
+    </div>
+    <p class="sub" id="actualResNote">Actual camera resolution will show here once the camera is on.</p>
+    <button class="sheet-close" type="button" data-close-sheet>Done</button>
+  </div>
+</div>
+
+<!-- Options sheet (timer / length / filter) -->
+<div class="sheet-back" id="optSheetBack">
+  <div class="sheet" role="dialog" aria-label="Recording options">
+    <h3 id="optSheetTitle">Options</h3>
+    <p class="sub" id="optSheetSub"></p>
+    <div class="opt-grid two" id="optGrid"></div>
+    <button class="sheet-close" type="button" data-close-sheet>Done</button>
+  </div>
+</div>
+
+<!-- Goal sheet -->
+<div class="sheet-back" id="goalSheetBack">
+  <div class="sheet" role="dialog" aria-label="Set shot goal">
+    <h3>Shot goal for this project</h3>
+    <p class="sub">How many shots do you want to capture? The progress bar fills as you record. It's a target, not a limit.</p>
+    <div class="opt-grid" id="goalGrid">
+      <button class="opt" data-goal="8" type="button">8<small>Quick vlog</small></button>
+      <button class="opt" data-goal="15" type="button">15<small>Standard vlog</small></button>
+      <button class="opt" data-goal="25" type="button">25<small>Full travel day</small></button>
+    </div>
+    <div class="lbl">Or your own number</div>
+    <div class="trim-row">
+      <input type="number" id="customGoal" min="1" max="200" placeholder="e.g. 12" style="flex:1;font:inherit;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);" />
+      <button class="btn" id="customGoalBtn" type="button">Set</button>
+    </div>
+    <button class="sheet-close" type="button" data-close-sheet>Done</button>
+  </div>
+</div>
+
+<!-- Player -->
+<div class="player-back" id="playerBack">
+  <video id="player" controls playsinline></video>
+  <div class="player-bar">
+    <button type="button" id="playerShare">Share / Save</button>
+    <button type="button" id="playerDownload">Download</button>
+    <button type="button" id="playerDelete">Delete</button>
+    <button type="button" id="playerClose">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= State ================= */
+var RES = {
+  "720":  { w:1280, h:720,  label:"720p" },
+  "1080": { w:1920, h:1080, label:"1080p" },
+  "4k":   { w:3840, h:2160, label:"4K" }
+};
+var FILTERS = {
+  none:  { label:"None",  css:"none" },
+  warm:  { label:"Warm",  css:"sepia(.35) saturate(1.25) hue-rotate(-8deg)" },
+  vivid: { label:"Vivid", css:"saturate(1.5) contrast(1.08)" },
+  cool:  { label:"Cool",  css:"hue-rotate(18deg) saturate(1.1) brightness(1.03)" },
+  mono:  { label:"Mono",  css:"grayscale(1) contrast(1.1)" }
+};
+var S = {
+  stream:null, recorder:null, chunks:[], recording:false,
+  facing:"environment", res:"1080", fps:30, roll:"A",
+  timer:0, shotLen:0, filter:"none", discreet:false,
+  activeProjectId:null, projects:[], clips:[],
+  recStart:0, recTimerInt:null, actualNote:"",
+  playerClipId:null, trimAll:0, countingDown:false
+};
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function $(id){ return document.getElementById(id); }
+function fmtDur(sec){
+  sec = Math.max(0, Math.round(sec||0));
+  var m = Math.floor(sec/60), s = sec%60;
+  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+var toastT=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+
+/* ================= IndexedDB ================= */
+var dbP=null;
+function db(){
+  if(dbP) return dbP;
+  dbP = new Promise(function(res, rej){
+    var rq = indexedDB.open("vlog-camera-github", 1);
+    rq.onupgradeneeded = function(){
+      var d = rq.result;
+      d.createObjectStore("projects", { keyPath:"id" });
+      d.createObjectStore("clips", { keyPath:"id" });
+      d.createObjectStore("kv", { keyPath:"k" });
+    };
+    rq.onsuccess = function(){ res(rq.result); };
+    rq.onerror = function(){ rej(rq.error); };
+  });
+  return dbP;
+}
+function store(name, mode){
+  return db().then(function(d){ return d.transaction(name, mode).objectStore(name); });
+}
+function idbAll(name){
+  return store(name,"readonly").then(function(st){
+    return new Promise(function(res, rej){
+      var out=[], rq = st.openCursor();
+      rq.onsuccess = function(){ var c=rq.result; if(c){ out.push(c.value); c.continue(); } else res(out); };
+      rq.onerror = function(){ rej(rq.error); };
+    });
+  });
+}
+function idbPut(name, val){
+  return store(name,"readwrite").then(function(st){
+    return new Promise(function(res, rej){
+      var rq = st.put(val); rq.onsuccess=function(){res();}; rq.onerror=function(){rej(rq.error);};
+    });
+  });
+}
+function idbDel(name, key){
+  return store(name,"readwrite").then(function(st){
+    return new Promise(function(res, rej){
+      var rq = st.delete(key); rq.onsuccess=function(){res();}; rq.onerror=function(){rej(rq.error);};
+    });
+  });
+}
+function kvGet(k){
+  return store("kv","readonly").then(function(st){
+    return new Promise(function(res){
+      var rq = st.get(k); rq.onsuccess=function(){ res(rq.result ? rq.result.v : null); }; rq.onerror=function(){ res(null); };
+    });
+  });
+}
+function kvSet(k,v){ return idbPut("kv", { k:k, v:v }); }
+
+/* ================= Projects & progress ================= */
+function activeProject(){
+  for(var i=0;i<S.projects.length;i++) if(S.projects[i].id===S.activeProjectId) return S.projects[i];
+  return S.projects[0] || null;
+}
+function projectClips(pid){
+  return S.clips.filter(function(c){ return c.projectId===pid; })
+    .sort(function(a,b){ return a.createdAt-b.createdAt; });
+}
+function renderProgress(){
+  var p = activeProject(); if(!p) return;
+  var clips = projectClips(p.id);
+  var a = clips.filter(function(c){return c.roll==="A";}).length;
+  var b = clips.length - a;
+  $("planDone").textContent = clips.length;
+  $("planGoal").textContent = p.goal;
+  $("fillA").style.width = Math.min(100, a/p.goal*100) + "%";
+  $("fillB").style.width = Math.min(100, b/p.goal*100) + "%";
+  $("planBar").setAttribute("aria-valuenow", clips.length);
+  $("metaA").textContent = a; $("metaB").textContent = b;
+  var left = Math.max(0, p.goal - clips.length);
+  $("metaLeft").innerHTML = left>0 ? "<b>"+left+"</b> to go" : "<b>Goal reached</b>";
+  $("planDoneMsg").classList.toggle("show", clips.length>=p.goal);
+  $("goalBtn").textContent = "Goal: " + p.goal + " shots";
+}
+function renderProjectSelect(){
+  var sel = $("projectSelect"); sel.innerHTML="";
+  S.projects.forEach(function(p){
+    var o=document.createElement("option"); o.value=p.id; o.textContent=p.name;
+    if(p.id===S.activeProjectId) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+function renderProjects(){
+  var list = $("projectList"); list.innerHTML="";
+  S.projects.forEach(function(p){
+    var clips = projectClips(p.id);
+    var row=document.createElement("div"); row.className="proj-row";
+    var info=document.createElement("div"); info.className="info";
+    var name=document.createElement("b"); name.textContent=p.name;
+    var sub=document.createElement("div");
+    sub.textContent = clips.length + " of " + p.goal + " shots · created " + new Date(p.createdAt).toLocaleDateString();
+    info.appendChild(name); info.appendChild(sub);
+    row.appendChild(info);
+    if(p.id===S.activeProjectId){
+      var tag=document.createElement("span"); tag.className="active-tag"; tag.textContent="FILMING";
+      row.appendChild(tag);
+    } else {
+      var use=document.createElement("button"); use.className="btn ghost"; use.type="button"; use.textContent="Film here";
+      use.addEventListener("click", function(){ setActiveProject(p.id); });
+      row.appendChild(use);
+    }
+    var goal=document.createElement("button"); goal.className="icon-btn"; goal.type="button"; goal.setAttribute("aria-label","Set goal for "+p.name);
+    goal.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>';
+    goal.addEventListener("click", function(){ S.activeProjectId=p.id; renderAll(); openSheet("goalSheetBack"); });
+    row.appendChild(goal);
+    var del=document.createElement("button"); del.className="icon-btn"; del.type="button"; del.setAttribute("aria-label","Delete "+p.name);
+    del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14"/></svg>';
+    del.addEventListener("click", function(){ deleteProject(p); });
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+function setActiveProject(id){
+  S.activeProjectId=id; kvSet("activeProjectId", id);
+  renderAll();
+}
+function deleteProject(p){
+  if(S.projects.length<=1){ toast("Keep at least one project."); return; }
+  var clips = projectClips(p.id);
+  clips.forEach(function(c){ idbDel("clips", c.id); });
+  S.clips = S.clips.filter(function(c){ return c.projectId!==p.id; });
+  idbDel("projects", p.id);
+  S.projects = S.projects.filter(function(x){ return x.id!==p.id; });
+  if(S.activeProjectId===p.id) S.activeProjectId = S.projects[0].id;
+  kvSet("activeProjectId", S.activeProjectId);
+  renderAll(); toast("Project deleted.");
+}
+
+/* ================= Library ================= */
+function dayLabel(ts){
+  var d=new Date(ts), now=new Date();
+  var startD=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+  var startN=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  var diff=Math.round((startN-startD)/86400000);
+  if(diff===0) return "Today";
+  if(diff===1) return "Yesterday";
+  if(diff<7) return d.toLocaleDateString(undefined,{weekday:"long"});
+  return d.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
+}
+function renderLibrary(){
+  var p=activeProject(); var body=$("libBody"); body.innerHTML="";
+  $("libTitle").textContent = p ? ("Library — "+p.name) : "Library";
+  if(!p) return;
+  var clips=projectClips(p.id).slice().reverse();
+  if(!clips.length){
+    body.innerHTML='<div class="empty">No shots yet in this project.<br/>Head to the Camera tab and record your first one.</div>';
+    return;
+  }
+  var lastDay="";
+  clips.forEach(function(c){
+    var dl=dayLabel(c.createdAt);
+    if(dl!==lastDay){
+      lastDay=dl;
+      var h=document.createElement("div"); h.className="day-label"; h.textContent=dl;
+      body.appendChild(h);
+      var grid=document.createElement("div"); grid.className="clip-grid"; grid.id="grid-"+dl.replace(/\W+/g,"");
+      body.appendChild(grid);
+    }
+    var grid=body.querySelector(".clip-grid:last-of-type");
+    var btn=document.createElement("button"); btn.className="clip"; btn.type="button";
+    var thumb=document.createElement("div"); thumb.className="thumb";
+    if(c.poster){ var img=document.createElement("img"); img.src=c.poster; img.alt="Shot "+(c.roll==="A"?"A-roll":"B-roll")+" thumbnail"; thumb.appendChild(img); }
+    var roll=document.createElement("span"); roll.className="roll "+(c.roll==="A"?"a":"b"); roll.textContent=c.roll+" ROLL";
+    var dur=document.createElement("span"); dur.className="dur"; dur.textContent=fmtDur(c.duration);
+    thumb.appendChild(roll); thumb.appendChild(dur);
+    var meta=document.createElement("div"); meta.className="meta";
+    var t=document.createElement("b"); t.textContent=new Date(c.createdAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+    meta.appendChild(t);
+    meta.appendChild(document.createElement("br"));
+    meta.appendChild(document.createTextNode((c.resLabel||"")+" · "+(c.fps||30)+" FPS"));
+    btn.appendChild(thumb); btn.appendChild(meta);
+    btn.addEventListener("click", function(){ openPlayer(c.id); });
+    grid.appendChild(btn);
+  });
+  var total=clips.reduce(function(s,c){return s+(c.duration||0);},0);
+  $("trimNote").textContent = clips.length+" clips · "+fmtDur(total)+" total";
+}
+function renderAll(){ renderProjectSelect(); renderProgress(); renderProjects(); renderLibrary(); updateLastClipBtn(); }
+
+/* ================= Camera ================= */
+var preview=$("preview");
+function updateResBadge(){
+  var r=RES[S.res];
+  $("resBadgeMain").textContent = r.label+" · "+S.fps+" FPS";
+  $("resBadgeSub").textContent = S.stream ? (S.actualNote || "Camera on") : "Tap to change";
+  $("actualResNote").textContent = S.stream
+    ? "Your phone is actually delivering: "+(S.actualNote||"—")+". Safari decides the real ceiling."
+    : "Actual camera resolution will show here once the camera is on.";
+  document.querySelectorAll("#resGrid .opt").forEach(function(b){ b.classList.toggle("sel", b.getAttribute("data-res")===S.res); });
+  document.querySelectorAll("#fpsGrid .opt").forEach(function(b){ b.classList.toggle("sel", parseInt(b.getAttribute("data-fps"),10)===S.fps); });
+}
+function startCamera(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $("camMsgText").textContent="Camera unavailable";
+    $("camOffText").textContent="This browser can't open the camera here. Open the https link in Safari and try again.";
+    return Promise.resolve();
+  }
+  var r=RES[S.res];
+  var constraints={
+    audio:true,
+    video:{
+      facingMode:S.facing,
+      width:{ ideal:r.w }, height:{ ideal:r.h },
+      frameRate:{ ideal:S.fps }
+    }
+  };
+  if(S.stream){ S.stream.getTracks().forEach(function(t){ t.stop(); }); S.stream=null; }
+  return navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
+    S.stream=stream; preview.srcObject=stream;
+    preview.style.filter=FILTERS[S.filter].css;
+    $("stage").classList.toggle("mirror", S.facing==="user");
+    $("camMsg").style.display="none";
+    $("camOffBar").style.display="none";
+    $("recordBtn").disabled=false;
+    var track=stream.getVideoTracks()[0];
+    if(track && track.getSettings){
+      var st=track.getSettings();
+      if(st.width && st.height){
+        S.actualNote = "Actual: "+st.width+"×"+st.height+(st.frameRate?" @ "+Math.round(st.frameRate)+"fps":"");
+      }
+    }
+    updateResBadge();
+  }).catch(function(err){
+    $("camMsg").style.display="flex";
+    $("camOffBar").style.display="flex";
+    $("recordBtn").disabled=true;
+    toast("Camera blocked — allow camera access in Safari settings.");
+  });
+}
+function applyFilter(){
+  preview.style.filter=FILTERS[S.filter].css;
+  $("filterChip").innerHTML="Filter · <b>"+FILTERS[S.filter].label+"</b>";
+  $("filterChip").classList.toggle("on", S.filter!=="none");
+  kvSet("filter", S.filter);
+}
+
+/* Recording */
+function pickMime(){
+  if(typeof MediaRecorder==="undefined") return "";
+  var opts=["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  for(var i=0;i<opts.length;i++){ if(MediaRecorder.isTypeSupported(opts[i])) return opts[i]; }
+  return "";
+}
+function beginRecord(){
+  if(!S.stream || S.recording) return;
+  var mime=pickMime();
+  S.chunks=[];
+  try{
+    S.recorder = mime ? new MediaRecorder(S.stream, { mimeType:mime, videoBitsPerSecond: 8000000 }) : new MediaRecorder(S.stream);
+  }catch(e){
+    toast("Recording isn't supported in this browser."); return;
+  }
+  S.recorder.addEventListener("dataavailable", function(ev){ if(ev.data && ev.data.size) S.chunks.push(ev.data); });
+  S.recorder.addEventListener("stop", onRecordStop);
+  S.recorder.start(250);
+  S.recording=true; S.recStart=Date.now();
+  $("recordBtn").classList.add("recording");
+  $("recChip").classList.add("show");
+  var p=activeProject(); var n=projectClips(p.id).length+1;
+  var tick=function(){
+    var el=(Date.now()-S.recStart)/1000;
+    var leftTxt = S.shotLen ? " · "+Math.max(0, Math.ceil(S.shotLen-el))+"s left" : "";
+    $("recChipText").textContent="REC "+fmtDur(el)+" · SHOT "+n+"/"+p.goal+" · "+S.roll+" ROLL"+leftTxt;
+    if(S.shotLen && el>=S.shotLen){ stopRecord(); }
+  };
+  tick();
+  S.recTimerInt=setInterval(tick, 250);
+}
+function stopRecord(){
+  if(S.recorder && S.recording){ try{ S.recorder.stop(); }catch(e){} }
+}
+function onRecordStop(){
+  S.recording=false;
+  clearInterval(S.recTimerInt);
+  $("recordBtn").classList.remove("recording");
+  $("recChip").classList.remove("show");
+  var type=(S.recorder && S.recorder.mimeType) || "video/webm";
+  var blob=new Blob(S.chunks, { type:type });
+  var dur=(Date.now()-S.recStart)/1000;
+  if(blob.size<1000 || dur<0.4){ toast("Too short — nothing saved."); return; }
+  var p=activeProject();
+  var clip={
+    id:uid(), projectId:p.id, createdAt:Date.now(), duration:dur,
+    roll:S.roll, resLabel:RES[S.res].label, fps:S.fps, filter:S.filter,
+    mime:type, blob:blob, poster:null
+  };
+  makePoster(blob).then(function(poster){
+    clip.poster=poster;
+    return idbPut("clips", clip);
+  }).then(function(){
+    S.clips.push(clip); renderAll();
+    var n=projectClips(p.id).length;
+    toast(n>=p.goal ? "Shot "+n+" saved — plan complete!" : "Shot "+n+" of "+p.goal+" saved.");
+  }).catch(function(){ toast("Couldn't save that clip on this device."); });
+}
+function makePoster(blob){
+  return new Promise(function(res){
+    var url=URL.createObjectURL(blob);
+    var v=document.createElement("video");
+    v.muted=true; v.playsInline=true; v.src=url; v.preload="auto";
+    var done=false;
+    function finish(data){ if(!done){ done=true; URL.revokeObjectURL(url); res(data); } }
+    v.addEventListener("loadeddata", function(){ try{ v.currentTime=Math.min(0.4,(v.duration||1)/2); }catch(e){ finish(null); } });
+    v.addEventListener("seeked", function(){
+      try{
+        var c=document.createElement("canvas"); c.width=320; c.height=180;
+        c.getContext("2d").drawImage(v,0,0,320,180);
+        finish(c.toDataURL("image/jpeg",0.6));
+      }catch(e){ finish(null); }
+    });
+    v.addEventListener("error", function(){ finish(null); });
+    setTimeout(function(){ finish(null); }, 3500);
+  });
+}
+function toggleRecord(){
+  if(S.recording){ stopRecord(); return; }
+  if(!S.stream){ startCamera(); return; }
+  if(S.timer>0 && !S.countingDown){
+    S.countingDown=true;
+    var n=S.timer; var cd=$("countdown");
+    cd.textContent=n; cd.classList.add("show");
+    var iv=setInterval(function(){
+      n--;
+      if(n<=0){ clearInterval(iv); cd.classList.remove("show"); S.countingDown=false; beginRecord(); }
+      else cd.textContent=n;
+    },1000);
+    return;
+  }
+  beginRecord();
+}
+function flipCamera(){
+  S.facing = S.facing==="environment" ? "user" : "environment";
+  kvSet("facing", S.facing);
+  if(S.recording){
+    stopRecord();
+    toast("Flip starts a fresh shot with the other camera.");
+    setTimeout(function(){ startCamera().then(function(){ beginRecord(); }); }, 450);
+  } else if(S.stream){
+    startCamera();
+  }
+}
+function updateLastClipBtn(){
+  var p=activeProject(); if(!p){ $("lastClipBtn").disabled=true; return; }
+  var clips=projectClips(p.id);
+  $("lastClipBtn").disabled = clips.length===0;
+}
+
+/* ================= Player ================= */
+var playerURL=null;
+function openPlayer(id){
+  var c=null;
+  S.clips.forEach(function(x){ if(x.id===id) c=x; });
+  if(!c) return;
+  S.playerClipId=id;
+  if(playerURL) URL.revokeObjectURL(playerURL);
+  playerURL=URL.createObjectURL(c.blob);
+  $("player").src=playerURL;
+  $("playerBack").classList.add("show");
+}
+function closePlayer(){
+  $("player").pause(); $("player").removeAttribute("src"); $("player").load();
+  $("playerBack").classList.remove("show");
+  if(playerURL){ URL.revokeObjectURL(playerURL); playerURL=null; }
+}
+function currentPlayerClip(){
+  var c=null; S.clips.forEach(function(x){ if(x.id===S.playerClipId) c=x; }); return c;
+}
+function clipFilename(c){
+  var ext=(c.mime && c.mime.indexOf("mp4")>-1) ? "mp4" : "webm";
+  return "vlog-shot-"+new Date(c.createdAt).toISOString().replace(/[:.]/g,"-")+"."+ext;
+}
+function downloadBlob(blob, name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function shareBlob(blob, name){
+  var file=null;
+  try{ file=new File([blob], name, { type:blob.type }); }catch(e){}
+  if(file && navigator.canShare && navigator.canShare({ files:[file] })){
+    navigator.share({ files:[file] }).catch(function(){});
+  } else {
+    downloadBlob(blob, name);
+    toast("Sharing files isn't available here — downloaded instead.");
+  }
+}
+
+/* ================= Export project ================= */
+function exportProject(){
+  var p=activeProject(); if(!p) return;
+  var clips=projectClips(p.id);
+  if(!clips.length){ toast("No clips in this project yet."); return; }
+  var status=$("exportStatus"), txt=$("exportText"), prog=$("exportProg");
+  status.classList.add("show"); $("exportBtn").disabled=true;
+  txt.textContent="Preparing export…"; prog.value=2;
+
+  var W=1280,H=720;
+  var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  var canvasStream=canvas.captureStream(30);
+  var combined=new MediaStream();
+  canvasStream.getVideoTracks().forEach(function(t){ combined.addTrack(t); });
+
+  var AC=window.AudioContext||window.webkitAudioContext;
+  var actx=null, audioDest=null;
+  if(AC){
+    actx=new AC(); if(actx.resume) actx.resume();
+    audioDest=actx.createMediaStreamDestination();
+    audioDest.stream.getAudioTracks().forEach(function(t){ combined.addTrack(t); });
+  }
+  var mime=pickMime();
+  var rec;
+  try{ rec = mime ? new MediaRecorder(combined,{mimeType:mime, videoBitsPerSecond:8000000}) : new MediaRecorder(combined); }
+  catch(e){ fail("Export isn't supported in this browser."); return; }
+  var parts=[];
+  rec.addEventListener("dataavailable", function(ev){ if(ev.data.size) parts.push(ev.data); });
+
+  var idx=0;
+  function fail(msg){
+    status.classList.remove("show"); $("exportBtn").disabled=false; toast(msg);
+    if(actx) actx.close();
+  }
+  function playNext(){
+    if(idx>=clips.length){
+      setTimeout(function(){
+        rec.stop();
+      }, 350);
+      return;
+    }
+    var c=clips[idx];
+    txt.textContent="Exporting clip "+(idx+1)+" of "+clips.length+"…";
+    prog.value=Math.round(idx/clips.length*100);
+    var url=URL.createObjectURL(c.blob);
+    var v=document.createElement("video");
+    v.src=url; v.playsInline=true; v.crossOrigin="anonymous";
+    if(actx){
+      try{
+        var src=actx.createMediaElementSource(v);
+        src.connect(audioDest);
+      }catch(e){ v.muted=false; }
+    }
+    var raf=null;
+    function draw(){
+      if(!v.paused && !v.ended){
+        ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+        ctx.drawImage(v,0,0,W,H);
+        raf=requestAnimationFrame(draw);
+      }
+    }
+    var cap = S.trimAll>0 ? S.trimAll : Infinity;
+    var startAt=0;
+    v.addEventListener("loadedmetadata", function(){
+      startAt=0;
+      try{ v.currentTime=0; }catch(e){}
+    });
+    v.addEventListener("playing", function(){ draw(); });
+    v.addEventListener("timeupdate", function(){
+      if(cap!==Infinity && (v.currentTime-startAt)>=cap){ v.pause(); next(); }
+    });
+    v.addEventListener("ended", function(){ next(); });
+    v.addEventListener("error", function(){ next(); });
+    var advanced=false;
+    function next(){
+      if(advanced) return; advanced=true;
+      cancelAnimationFrame(raf);
+      try{ v.pause(); }catch(e){}
+      URL.revokeObjectURL(url);
+      idx++; playNext();
+    }
+    if(idx===0){ rec.start(250); }
+    var pr=v.play();
+    if(pr && pr.catch) pr.catch(function(){ next(); });
+  }
+  rec.addEventListener("stop", function(){
+    var out=new Blob(parts, { type: rec.mimeType||"video/webm" });
+    var ext=(rec.mimeType||"").indexOf("mp4")>-1 ? "mp4" : "webm";
+    status.classList.remove("show"); $("exportBtn").disabled=false;
+    if(actx) actx.close();
+    shareBlob(out, p.name.replace(/\W+/g,"-").toLowerCase()+"-vlog."+ext);
+    toast("Project exported — save it from the share sheet.");
+  });
+  playNext();
+}
+
+/* ================= Sheets ================= */
+function openSheet(id){ $(id).classList.add("show"); }
+function closeSheets(){
+  document.querySelectorAll(".sheet-back").forEach(function(s){ s.classList.remove("show"); });
+}
+document.querySelectorAll("[data-close-sheet]").forEach(function(b){
+  b.addEventListener("click", closeSheets);
+});
+document.querySelectorAll(".sheet-back").forEach(function(back){
+  back.addEventListener("click", function(e){ if(e.target===back) closeSheets(); });
+});
+
+/* Option sheet builder */
+var optMode=null;
+function openOptSheet(mode){
+  optMode=mode;
+  var grid=$("optGrid"); grid.innerHTML="";
+  var items=[];
+  if(mode==="timer"){
+    $("optSheetTitle").textContent="Timer";
+    $("optSheetSub").textContent="Counts down before recording starts — time to get in position.";
+    items=[{v:0,l:"Off"},{v:3,l:"3 sec"},{v:5,l:"5 sec"},{v:10,l:"10 sec"}];
+    var cur=S.timer;
+  } else if(mode==="len"){
+    $("optSheetTitle").textContent="Shot length";
+    $("optSheetSub").textContent="Recording stops by itself at this length. Keep holding nothing — just talk.";
+    items=[{v:0,l:"Free"},{v:5,l:"5 sec"},{v:10,l:"10 sec"},{v:15,l:"15 sec"},{v:30,l:"30 sec"},{v:60,l:"60 sec"}];
+    var cur2=S.shotLen; cur=cur2;
+  } else {
+    $("optSheetTitle").textContent="Filter";
+    $("optSheetSub").textContent="Live colour look, baked into the recording.";
+    items=Object.keys(FILTERS).map(function(k){ return { v:k, l:FILTERS[k].label }; });
+    var cur3=S.filter; cur=cur3;
+  }
+  items.forEach(function(it){
+    var b=document.createElement("button"); b.className="opt"+(String(it.v)===String(cur)?" sel":"");
+    b.type="button"; b.textContent=it.l;
+    b.addEventListener("click", function(){
+      if(optMode==="timer"){
+        S.timer=it.v; kvSet("timer", it.v);
+        $("timerChip").innerHTML="Timer · <b>"+(it.v? it.v+"s":"Off")+"</b>";
+        $("timerChip").classList.toggle("on", !!it.v);
+      } else if(optMode==="len"){
+        S.shotLen=it.v; kvSet("shotLen", it.v);
+        $("lenChip").innerHTML="Shot length · <b>"+(it.v? it.v+"s":"Free")+"</b>";
+        $("lenChip").classList.toggle("on", !!it.v);
+      } else {
+        S.filter=it.v; applyFilter();
+      }
+      closeSheets();
+    });
+    grid.appendChild(b);
+  });
+  openSheet("optSheetBack");
+}
+
+/* ================= Events ================= */
+document.querySelectorAll(".tabbar button").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll(".tabbar button").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    document.querySelectorAll("section.page").forEach(function(s){ s.classList.remove("on"); });
+    $("page-"+b.getAttribute("data-tab")).classList.add("on");
+    window.scrollTo(0,0);
+  });
+});
+function goTab(name){
+  document.querySelectorAll(".tabbar button").forEach(function(x){
+    x.classList.toggle("on", x.getAttribute("data-tab")===name);
+  });
+  document.querySelectorAll("section.page").forEach(function(s){ s.classList.remove("on"); });
+  $("page-"+name).classList.add("on");
+}
+$("libBtn").addEventListener("click", function(){ goTab("library"); });
+$("startCamBtn").addEventListener("click", startCamera);
+$("recordBtn").addEventListener("click", toggleRecord);
+$("flipBtn").addEventListener("click", flipCamera);
+$("resBadge").addEventListener("click", function(){ updateResBadge(); openSheet("resSheetBack"); });
+$("goalBtn").addEventListener("click", function(){ openSheet("goalSheetBack"); });
+$("timerChip").addEventListener("click", function(){ openOptSheet("timer"); });
+$("lenChip").addEventListener("click", function(){ openOptSheet("len"); });
+$("filterChip").addEventListener("click", function(){ openOptSheet("filter"); });
+$("discreetBtn").addEventListener("click", function(){
+  S.discreet=!S.discreet;
+  $("stage").classList.toggle("discreet", S.discreet);
+  $("discreetBtn").classList.toggle("on", S.discreet);
+  $("stage").classList.toggle("portrait", S.discreet);
+  kvSet("discreet", S.discreet);
+  toast(S.discreet ? "Discreet mode: hold the phone upright — it records landscape." : "Discreet mode off.");
+});
+function setRoll(r){
+  S.roll=r;
+  $("rollA").className = r==="A" ? "on-a" : "";
+  $("rollB").className = r==="B" ? "on-b" : "";
+}
+$("rollA").addEventListener("click", function(){ setRoll("A"); });
+$("rollB").addEventListener("click", function(){ setRoll("B"); });
+
+document.querySelectorAll("#resGrid .opt").forEach(function(b){
+  b.addEventListener("click", function(){
+    S.res=b.getAttribute("data-res"); kvSet("res", S.res);
+    updateResBadge(); if(S.stream && !S.recording) startCamera();
+  });
+});
+document.querySelectorAll("#fpsGrid .opt").forEach(function(b){
+  b.addEventListener("click", function(){
+    S.fps=parseInt(b.getAttribute("data-fps"),10); kvSet("fps", S.fps);
+    updateResBadge(); if(S.stream && !S.recording) startCamera();
+  });
+});
+document.querySelectorAll("#goalGrid .opt").forEach(function(b){
+  b.addEventListener("click", function(){
+    var p=activeProject(); if(!p) return;
+    p.goal=parseInt(b.getAttribute("data-goal"),10);
+    idbPut("projects", p); renderAll(); closeSheets();
+    toast("Goal set: "+p.goal+" shots.");
+  });
+});
+$("customGoalBtn").addEventListener("click", function(){
+  var v=parseInt($("customGoal").value,10);
+  if(!v || v<1 || v>200){ toast("Enter a number between 1 and 200."); return; }
+  var p=activeProject(); if(!p) return;
+  p.goal=v; idbPut("projects", p); renderAll(); closeSheets();
+  toast("Goal set: "+v+" shots.");
+});
+$("projectSelect").addEventListener("change", function(){ setActiveProject(this.value); });
+$("newProjectBtn").addEventListener("click", function(){
+  var name="Vlog "+new Date().toLocaleDateString(undefined,{day:"numeric",month:"short"});
+  var base=name, i=2;
+  while(S.projects.some(function(p){return p.name===name;})){ name=base+" "+i; i++; }
+  var p={ id:uid(), name:name, goal:15, createdAt:Date.now() };
+  S.projects.push(p);
+  idbPut("projects", p).then(function(){ setActiveProject(p.id); toast("New project — set its goal on the camera screen."); });
+});
+$("trimAllSelect").addEventListener("change", function(){
+  S.trimAll=parseInt(this.value,10); kvSet("trimAll", S.trimAll);
+  toast(S.trimAll ? "Trim all: every clip exports at "+S.trimAll+"s." : "Trim all off.");
+});
+$("exportBtn").addEventListener("click", exportProject);
+$("lastClipBtn").addEventListener("click", function(){
+  var p=activeProject(); var clips=projectClips(p.id);
+  if(clips.length) openPlayer(clips[clips.length-1].id);
+});
+$("playerClose").addEventListener("click", closePlayer);
+$("playerDownload").addEventListener("click", function(){
+  var c=currentPlayerClip(); if(c) downloadBlob(c.blob, clipFilename(c));
+});
+$("playerShare").addEventListener("click", function(){
+  var c=currentPlayerClip(); if(c) shareBlob(c.blob, clipFilename(c));
+});
+$("playerDelete").addEventListener("click", function(){
+  var c=currentPlayerClip(); if(!c) return;
+  idbDel("clips", c.id).then(function(){
+    S.clips=S.clips.filter(function(x){ return x.id!==c.id; });
+    closePlayer(); renderAll(); toast("Clip deleted.");
+  });
+});
+
+/* Backup / restore */
+$("backupBtn").addEventListener("click", function(){
+  var data={
+    app:"vlog-camera-github", version:1, exportedAt:new Date().toISOString(),
+    projects:S.projects.map(function(p){ return { id:p.id, name:p.name, goal:p.goal, createdAt:p.createdAt }; }),
+    clips:S.clips.map(function(c){ return { id:c.id, projectId:c.projectId, createdAt:c.createdAt, duration:c.duration, roll:c.roll, resLabel:c.resLabel, fps:c.fps }; })
+  };
+  downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}), "vlog-camera-backup.json");
+  toast("Backup downloaded — keep it somewhere safe.");
+});
+$("downloadAllBtn").addEventListener("click", function(){
+  if(!S.clips.length){ toast("No clips to download."); return; }
+  var sorted=S.clips.slice().sort(function(a,b){return a.createdAt-b.createdAt;});
+  var i=0;
+  toast("Downloading "+sorted.length+" clips, one by one…");
+  var iv=setInterval(function(){
+    if(i>=sorted.length){ clearInterval(iv); toast("All clips downloaded."); return; }
+    downloadBlob(sorted[i].blob, clipFilename(sorted[i])); i++;
+  }, 900);
+});
+$("restoreInput").addEventListener("change", function(){
+  var f=this.files && this.files[0]; if(!f) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(reader.result);
+      if(!data.projects || !Array.isArray(data.projects)) throw new Error("bad");
+      var added=0;
+      data.projects.forEach(function(p){
+        if(!S.projects.some(function(x){ return x.id===p.id; })){
+          var np={ id:p.id, name:p.name||"Restored project", goal:p.goal||15, createdAt:p.createdAt||Date.now() };
+          S.projects.push(np); idbPut("projects", np); added++;
+        }
+      });
+      renderAll();
+      toast(added ? "Restored "+added+" project(s)." : "Those projects are already here.");
+    }catch(e){ toast("That file isn't a Vlog Camera backup."); }
+  };
+  reader.readAsText(f);
+  this.value="";
+});
+
+/* ================= Init ================= */
+function restoreChipLabels(){
+  $("timerChip").innerHTML="Timer · <b>"+(S.timer? S.timer+"s":"Off")+"</b>";
+  $("timerChip").classList.toggle("on", !!S.timer);
+  $("lenChip").innerHTML="Shot length · <b>"+(S.shotLen? S.shotLen+"s":"Free")+"</b>";
+  $("lenChip").classList.toggle("on", !!S.shotLen);
+  $("filterChip").innerHTML="Filter · <b>"+FILTERS[S.filter].label+"</b>";
+  $("filterChip").classList.toggle("on", S.filter!=="none");
+  $("trimAllSelect").value=String(S.trimAll||0);
+}
+Promise.all([idbAll("projects"), idbAll("clips")]).then(function(res){
+  S.projects=res[0].sort(function(a,b){return a.createdAt-b.createdAt;});
+  S.clips=res[1];
+  if(!S.projects.length){
+    var p={ id:uid(), name:"My first vlog", goal:15, createdAt:Date.now() };
+    S.projects=[p];
+    return idbPut("projects", p);
+  }
+}).then(function(){
+  return Promise.all([
+    kvGet("activeProjectId"), kvGet("res"), kvGet("fps"), kvGet("facing"),
+    kvGet("timer"), kvGet("shotLen"), kvGet("filter"), kvGet("discreet"), kvGet("trimAll")
+  ]);
+}).then(function(v){
+  if(v[0] && S.projects.some(function(p){return p.id===v[0];})) S.activeProjectId=v[0];
+  if(!S.activeProjectId) S.activeProjectId=S.projects[0].id;
+  if(v[1] && RES[v[1]]) S.res=v[1];
+  if(v[2]) S.fps=v[2];
+  if(v[3]) S.facing=v[3];
+  if(v[4]) S.timer=v[4];
+  if(v[5]) S.shotLen=v[5];
+  if(v[6] && FILTERS[v[6]]) S.filter=v[6];
+  if(v[7]){ S.discreet=true; $("stage").classList.add("discreet","portrait"); $("discreetBtn").classList.add("on"); }
+  if(v[8]) S.trimAll=v[8];
+  restoreChipLabels();
+  updateResBadge();
+  renderAll();
+}).catch(function(){
+  toast("Storage isn't available in this browser — clips won't be kept between visits.");
+  if(!S.projects.length){
+    S.projects=[{ id:uid(), name:"My first vlog", goal:15, createdAt:Date.now() }];
+    S.activeProjectId=S.projects[0].id;
+  }
+  restoreChipLabels(); updateResBadge(); renderAll();
+});
+})();
+</script>
+</body>
+</html>
